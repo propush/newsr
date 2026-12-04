@@ -104,7 +104,10 @@ class PlaylistController:
 
     def article_updated(self, article_id: str) -> None:
         """Prepare a queued article again after the refresh changed its text, such as a new summary."""
-        self._prepare([item for item in self._items if item.article_id == article_id])
+        queued = [item for item in self._items if item.article_id == article_id]
+        if queued and self._runner is not None:
+            self._runner.invalidate_upcoming()
+        self._prepare(queued)
 
     # ------------------------------------------------------------------
     # Queue editing
@@ -434,6 +437,7 @@ class PlaylistController:
             engine_provider=self._engine_instance,
             output=self._output,
             dispatch=self._app.call_from_thread,
+            post=self._app.call_later,
         )
         self._runner = runner
         runner.start()
@@ -655,6 +659,8 @@ class PlaylistController:
 
     def _save(self) -> None:
         self._app.storage.save_playlist(self._items)
+        if self._runner is not None:
+            self._runner.invalidate_upcoming()
         if self._preparer is not None:
             self._preparer.sync([item.article_id for item in self._items])
 

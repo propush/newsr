@@ -25,6 +25,7 @@ class FakeHost:
     def __init__(self, items: list[PlannedItem]) -> None:
         self.queue = list(items)
         self.events: list[tuple[str, object]] = []
+        self.peeks: list[str] = []
         self._lock = Lock()
 
     def start_next_item(self, runner: PlaybackRunner) -> PlannedItem | None:
@@ -35,6 +36,7 @@ class FakeHost:
 
     def peek_next_item(self, runner: PlaybackRunner, after_article_id: str) -> PlannedItem | None:
         with self._lock:
+            self.peeks.append(after_article_id)
             ids = [item.article_id for item in self.queue]
             if after_article_id not in ids:
                 return None
@@ -45,6 +47,10 @@ class FakeHost:
         with self._lock:
             self.queue = [item for item in self.queue if item.article_id != article_id]
             self.events.append(("finished", article_id))
+
+    def enqueue(self, item: PlannedItem) -> None:
+        with self._lock:
+            self.queue.append(item)
 
     def buffering_changed(self, runner: PlaybackRunner, buffering: bool) -> None:
         self.events.append(("buffering", buffering))
@@ -308,3 +314,65 @@ def test_runner_does_not_prefetch_an_unprepared_next_item() -> None:
     wait_until(lambda: output.played == ["A intro", "B intro"])
     runner.stop()
     runner.join(5)
+
+
+def test_runner_asks_for_the_following_item_once_per_item() -> None:
+    host = FakeHost([planned("a", "A1", "A2", "A3", "A4", "A5"), planned("b", "B1", "B2")])
+    engine = FakeTTSEngine()
+    output = FakeAudioOutput()
+    runner = make_runner(host, engine, output)
+
+    runner.start()
+    runner.join(5)
+
+    assert output.played == ["A1", "A2", "A3", "A4", "A5", "B1", "B2"]
+    assert host.peeks == ["a", "b"]
+
+
+def test_runner_asks_for_the_following_item_again_after_the_queue_changes() -> None:
+    host = FakeHost([planned("a", "A1", "A2", "A3")])
+    engine = FakeTTSEngine()
+    output = FakeAudioOutput(auto_finish=False)
+    runner = make_runner(host, engine, output)
+
+    runner.start()
+    wait_until(lambda: output.played == ["A1"])
+    assert host.peeks == ["a"]
+
+    host.enqueue(planned("b", "B1"))
+    runner.invalidate_upcoming()
+    output.release()
+    wait_until(lambda: output.played == ["A1", "A2"])
+    assert host.peeks == ["a", "a"]
+    assert ("B1", "en") in engine.calls
+
+    output.release()
+    wait_until(lambda: output.played == ["A1", "A2", "A3"])
+    assert host.peeks == ["a", "a"]
+    runner.stop()
+    runner.join(5)
+
+
+def test_runner_posts_buffering_changes_without_waiting_for_the_host() -> None:
+    prepared = Event()
+    host = FakeHost([replace(planned("a", "A intro"), prepared=prepared)])
+    posted: list[tuple[str, tuple[object, ...]]] = []
+
+    def post(callback: Callable[..., object], *args: object) -> None:
+        posted.append((callback.__name__, args[1:]))
+
+    runner = PlaybackRunner(
+        host=host,
+        engine_provider=FakeTTSEngine,
+        output=FakeAudioOutput(),
+        dispatch=direct_dispatch,
+        post=post,
+    )
+    runner.start()
+    wait_until(lambda: posted == [("buffering_changed", (True,))])
+    prepared.set()
+    runner.join(5)
+
+    assert posted == [("buffering_changed", (True,)), ("buffering_changed", (False,))]
+    assert [event for event in host.events if event[0] == "buffering"] == []
+    assert ("finished", "a") in host.events

@@ -60,11 +60,14 @@ class PlaybackRunner:
         engine_provider: Callable[[], TTSEngine],
         output: AudioOutput,
         dispatch: Dispatch,
+        post: Dispatch | None = None,
     ) -> None:
+        """`dispatch` runs a host callback on the UI thread and waits for it; `post` queues one without waiting."""
         self._host = host
         self._engine_provider = engine_provider
         self._output = output
         self._dispatch = dispatch
+        self._post = post if post is not None else dispatch
         self._cancellation = RefreshCancellation()
         self._skip = Event()
         self._restart = Event()
@@ -73,6 +76,9 @@ class PlaybackRunner:
         self._seek_target: int | None = None
         self._segment_index: int | None = None
         self._futures: dict[SegmentKey, Future[SynthesizedAudio]] = {}
+        self._upcoming_lock = Lock()
+        self._upcoming: tuple[str, PlannedItem | None] | None = None
+        self._upcoming_generation = 0
         self._thread: Thread | None = None
 
     @property
@@ -111,6 +117,12 @@ class PlaybackRunner:
             self._seek_target = max(0, index + delta)
             self._seek.set()
         self._output.stop_clip()
+
+    def invalidate_upcoming(self) -> None:
+        """Ask the host again for the item after the current one, because the queue or a queued item changed."""
+        with self._upcoming_lock:
+            self._upcoming = None
+            self._upcoming_generation += 1
 
     def stop(self) -> None:
         self._cancellation.cancel()
@@ -181,11 +193,24 @@ class PlaybackRunner:
         ahead = list(item.segments[index + 1 : index + 1 + _PREFETCH_SEGMENTS])
         missing = _PREFETCH_SEGMENTS - len(ahead)
         if missing > 0:
-            upcoming = self._dispatch(self._host.peek_next_item, self, item.article_id)
+            upcoming = self._upcoming_after(item)
             if upcoming is not None and _is_prepared(upcoming):
                 ahead.extend(upcoming.segments[:missing])
         for segment in ahead:
             self._future_for(segment, engine, executor)
+
+    def _upcoming_after(self, item: PlannedItem) -> PlannedItem | None:
+        """The item queued after `item`, asked from the host once per item until `invalidate_upcoming`."""
+        with self._upcoming_lock:
+            cached = self._upcoming
+            generation = self._upcoming_generation
+        if cached is not None and cached[0] == item.article_id:
+            return cached[1]
+        upcoming = self._dispatch(self._host.peek_next_item, self, item.article_id)
+        with self._upcoming_lock:
+            if generation == self._upcoming_generation:
+                self._upcoming = (item.article_id, upcoming)
+        return upcoming
 
     def _future_for(
         self,
@@ -220,7 +245,7 @@ class PlaybackRunner:
 
     def _buffering(self, poll: Callable[[], Any]) -> Any:
         """Report buffering while `poll` times out; None when an interruption ends the wait."""
-        self._dispatch(self._host.buffering_changed, self, True)
+        self._post(self._host.buffering_changed, self, True)
         try:
             while True:
                 self._cancellation.raise_if_cancelled()
@@ -231,7 +256,7 @@ class PlaybackRunner:
                 except FutureTimeoutError:
                     continue
         finally:
-            self._safe_dispatch(self._host.buffering_changed, self, False)
+            self._safe_post(self._host.buffering_changed, self, False)
 
     def _retain(self, keys: set[SegmentKey]) -> None:
         for key in list(self._futures):
@@ -257,6 +282,12 @@ class PlaybackRunner:
     def _safe_dispatch(self, callback: Callable[..., Any], *args: Any) -> None:
         try:
             self._dispatch(callback, *args)
+        except Exception:
+            return
+
+    def _safe_post(self, callback: Callable[..., Any], *args: Any) -> None:
+        try:
+            self._post(callback, *args)
         except Exception:
             return
 

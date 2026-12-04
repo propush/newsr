@@ -87,6 +87,52 @@ def test_ui_playlist_playback_reads_the_text_of_single_articles_only(app_config,
     asyncio.run(runner())
 
 
+def test_ui_playlist_prefetches_an_article_queued_while_the_last_one_plays(app_config, tmp_path) -> None:
+    app, output, engine = build_app(app_config, tmp_path, output=FakeAudioOutput(auto_finish=False))
+    article_ids = seed_articles(app, 2)
+
+    async def runner() -> None:
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            await pilot.press("a")
+            await pilot.press("p")
+            await wait_for(pilot, lambda: output.played == ["BBC News. Article 1 of 2."])
+
+            app._playlist.add_items([PlaylistItem(article_ids[1], "[ALL]")])
+            output.release()
+            await wait_for(
+                pilot,
+                lambda: ("BBC News. Article 2 of 2.", "en") in engine.calls and len(output.played) == 2,
+            )
+            assert output.played == ["BBC News. Article 1 of 2.", "Title 1."]
+
+    asyncio.run(runner())
+
+
+def test_ui_playlist_asks_for_the_following_article_again_when_a_queued_article_changes(app_config, tmp_path) -> None:
+    app, output, _engine = build_app(app_config, tmp_path, output=FakeAudioOutput(auto_finish=False))
+    article_ids = seed_articles(app, 2)
+
+    async def runner() -> None:
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            await pilot.press("A")
+            await pilot.press("p")
+            await wait_for(pilot, lambda: output.played == ["BBC News. Article 1 of 2."])
+            playback = app._playlist._runner
+            assert playback is not None
+            invalidations: list[bool] = []
+            invalidate = playback.invalidate_upcoming
+            playback.invalidate_upcoming = lambda: (invalidations.append(True), invalidate())[-1]  # type: ignore[method-assign]
+
+            app._playlist.article_updated("bbc:not-queued")
+            assert invalidations == []
+            app._playlist.article_updated(article_ids[1])
+            assert invalidations == [True]
+
+    asyncio.run(runner())
+
+
 def test_ui_playlist_reads_current_view_mode(app_config, tmp_path) -> None:
     app, output, _engine = build_app(app_config, tmp_path)
     seed_articles(app, 1)
