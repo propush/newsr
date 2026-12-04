@@ -28,6 +28,7 @@ _BODY_METADATA_SELECTORS = (
     ".post-meta",
     ".article-meta",
     ".post-header",
+    ".hid-image",
 )
 _BLOCK_TAGS = {
     "article",

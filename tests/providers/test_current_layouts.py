@@ -102,14 +102,14 @@ def test_tomshardware_news_index_accepts_networking_and_legacy_urls() -> None:
 
 def test_hyperallergic_explicit_opportunities_category_accepts_editorial_cards() -> None:
     html = """
-    <div class="gh-feed">
-      <article class="gh-card"><span class="gh-card-tag">Opportunities</span>
-        <a class="gh-card-link" href="/opportunities-in-october/">Opportunities in October</a>
+    <main><div class="post-feed"><div class="post-list">
+      <article class="post-card post tag-opportunities"><a class="post-card__tag">Opportunities</a>
+        <a class="post-card__link" href="/opportunities-in-october/">Opportunities in October</a>
       </article>
-      <article class="gh-card sponsored"><span class="gh-card-tag">Sponsored</span>
-        <a class="gh-card-link" href="/sponsored-opportunity/">Sponsored opportunity</a>
+      <article class="post-card post tag-opportunities tag-sponsored"><a class="post-card__tag">Sponsored</a>
+        <a class="post-card__link" href="/sponsored-opportunity/">Sponsored opportunity</a>
       </article>
-    </div>
+    </div></div></main>
     """
 
     assert hyperallergic.parse_section_html(html, "News") == []

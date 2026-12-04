@@ -17,6 +17,19 @@ from newsr.providers.hyperallergic import (
 )
 from newsr.providers.registry import build_provider_registry
 
+ARTICLE_ID = "mona-chalabi-named-first-artist-in-residence-at-nyc-mayors-office"
+ARTICLE_URL = f"https://hyperallergic.com/{ARTICLE_ID}/"
+
+
+def _article_candidate() -> SectionCandidate:
+    return SectionCandidate(
+        article_id=ARTICLE_ID,
+        provider_id="hyperallergic",
+        provider_article_id=ARTICLE_ID,
+        url=ARTICLE_URL,
+        category="News",
+    )
+
 
 def test_parse_section_html_extracts_unique_candidates_and_rejects_non_articles() -> None:
     html = Path("tests/fixtures/hyperallergic_listing_news.html").read_text(encoding="utf-8")
@@ -24,34 +37,62 @@ def test_parse_section_html_extracts_unique_candidates_and_rejects_non_articles(
     candidates = parse_section_html(html, "News")
 
     assert [candidate.article_id for candidate in candidates] == [
-        "marica-vilcek-graceful-champion-of-immigrant-artists-dies-at-89",
-        "uk-museums-hold-over-260-000-human-remains-report-finds",
+        "sarah-suzuki-named-director-of-mca-chicago",
+        "mona-chalabi-named-first-artist-in-residence-at-nyc-mayors-office",
+        "major-met-exhibition-to-set-sail-across-ancient-greece",
     ]
+
+
+def test_parse_section_html_ignores_header_trending_cards() -> None:
+    html = Path("tests/fixtures/hyperallergic_listing_news.html").read_text(encoding="utf-8")
+
+    candidates = parse_section_html(html, "Opinion")
+
+    assert "why-did-the-us-stop-tracking-its-trillion-dollar-creative-economy" not in {
+        candidate.article_id for candidate in candidates
+    }
+
+
+def test_parse_section_html_keeps_opportunities_posts_only_for_their_target() -> None:
+    html = Path("tests/fixtures/hyperallergic_listing_news.html").read_text(encoding="utf-8")
+
+    opportunities = parse_section_html(html, "Opportunities")
+
+    assert "calls-for-artists-across-the-united-states" in {
+        candidate.article_id for candidate in opportunities
+    }
+    assert "fully-funded-graduate-programs-in-the-arts" not in {
+        candidate.article_id for candidate in opportunities
+    }
 
 
 def test_parse_article_html_extracts_body_metadata() -> None:
     html = Path("tests/fixtures/hyperallergic_article.html").read_text(encoding="utf-8")
-    candidate = SectionCandidate(
-        article_id="times-person-of-the-year-swaps-construction-workers-for-tech-billionaires",
-        provider_id="hyperallergic",
-        provider_article_id="times-person-of-the-year-swaps-construction-workers-for-tech-billionaires",
-        url="https://hyperallergic.com/times-person-of-the-year-swaps-construction-workers-for-tech-billionaires/",
-        category="News",
-    )
 
-    article = parse_article_html(html, candidate)
+    article = parse_article_html(html, _article_candidate())
 
-    assert (
-        article.url
-        == "https://hyperallergic.com/times-person-of-the-year-swaps-construction-workers-for-tech-billionaires/"
-    )
-    assert article.title == "TIME’s “Person of the Year” Swaps Construction Workers for Tech Billionaires"
+    assert article.url == ARTICLE_URL
+    assert article.title == "Mona Chalabi Named First Artist-in-Residence at NYC Mayor's Office"
     assert article.author == "Rhea Nayyar"
     assert article.published_at is not None
-    assert "TIME Magazine announced that its 2025 Person of the Year" in article.body
-    assert "The tech oligarchs, decked out in sports jackets" in article.body
+    assert article.published_at.isoformat() == "2026-12-03T21:05:33+00:00"
+    assert "getting its first resident artist" in article.body
+    assert "affordability crisis" in article.body
+    assert "photo courtesy the artist" not in article.body
     assert "Subscribe to our newsletter" not in article.body
-    assert "Get the best of Hyperallergic sent straight to your inbox." not in article.body
+    assert "Keep reading with your email" not in article.body
+    assert "staff reporter at Hyperallergic" not in article.body
+    assert "Tagged" not in article.body
+
+
+def test_parse_article_html_reads_author_from_meta_without_byline() -> None:
+    html = Path("tests/fixtures/hyperallergic_article.html").read_text(encoding="utf-8")
+    start = html.index('<div class="post-info')
+    end = html.index('<div class="post-content')
+
+    article = parse_article_html(html[:start] + html[end:], _article_candidate())
+
+    assert article.author == "Rhea Nayyar"
 
 
 def test_default_targets_match_curated_hyperallergic_catalog() -> None:
@@ -93,13 +134,18 @@ def test_fetch_candidates_returns_provider_scoped_candidates_for_selected_target
 
     assert [(candidate.article_id, candidate.provider_article_id, candidate.category) for candidate in candidates] == [
         (
-            "hyperallergic:marica-vilcek-graceful-champion-of-immigrant-artists-dies-at-89",
-            "marica-vilcek-graceful-champion-of-immigrant-artists-dies-at-89",
+            "hyperallergic:sarah-suzuki-named-director-of-mca-chicago",
+            "sarah-suzuki-named-director-of-mca-chicago",
             "News",
         ),
         (
-            "hyperallergic:uk-museums-hold-over-260-000-human-remains-report-finds",
-            "uk-museums-hold-over-260-000-human-remains-report-finds",
+            "hyperallergic:mona-chalabi-named-first-artist-in-residence-at-nyc-mayors-office",
+            "mona-chalabi-named-first-artist-in-residence-at-nyc-mayors-office",
+            "News",
+        ),
+        (
+            "hyperallergic:major-met-exhibition-to-set-sail-across-ancient-greece",
+            "major-met-exhibition-to-set-sail-across-ancient-greece",
             "News",
         ),
     ]
@@ -114,25 +160,20 @@ def test_fetch_article_returns_provider_scoped_content() -> None:
             return html
 
     candidate = SectionCandidate(
-        article_id="hyperallergic:times-person-of-the-year-swaps-construction-workers-for-tech-billionaires",
+        article_id=f"hyperallergic:{ARTICLE_ID}",
         provider_id="hyperallergic",
-        provider_article_id="times-person-of-the-year-swaps-construction-workers-for-tech-billionaires",
-        url="https://hyperallergic.com/times-person-of-the-year-swaps-construction-workers-for-tech-billionaires/",
+        provider_article_id=ARTICLE_ID,
+        url=ARTICLE_URL,
         category="News",
     )
 
     article = StubProvider().fetch_article(candidate)
 
-    assert (
-        article.article_id
-        == "hyperallergic:times-person-of-the-year-swaps-construction-workers-for-tech-billionaires"
-    )
+    assert article.article_id == f"hyperallergic:{ARTICLE_ID}"
     assert article.provider_id == "hyperallergic"
-    assert (
-        article.provider_article_id
-        == "times-person-of-the-year-swaps-construction-workers-for-tech-billionaires"
-    )
-    assert article.title == "TIME’s “Person of the Year” Swaps Construction Workers for Tech Billionaires"
+    assert article.provider_article_id == ARTICLE_ID
+    assert article.title == "Mona Chalabi Named First Artist-in-Residence at NYC Mayor's Office"
+    assert article.author == "Rhea Nayyar"
 
 
 def test_url_helpers_normalize_and_derive_stable_article_ids() -> None:

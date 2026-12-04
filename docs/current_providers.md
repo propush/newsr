@@ -13,11 +13,11 @@ This page is the canonical reference for NewsR’s implemented built-in article 
 
 ## Verification
 
-Last audited: **2026-11-09**. The built-in catalog contains **19 providers and 425 targets**. The audit compares first-party navigation and primary topic indexes, checks destination content and extracted candidates, and checks representative written articles. Individual product models, exhaustive tag directories, temporary promotions, and podcast-only destinations are outside the catalog. Accessible empty topic pages are identified explicitly; HTTP success alone does not establish an article-bearing listing.
+Last audited: **2026-12-04**. The built-in catalog contains **19 providers and 425 targets**. The audit compares first-party navigation and primary topic indexes, checks destination content and extracted candidates, and checks representative written articles. Individual product models, exhaustive tag directories, temporary promotions, and podcast-only destinations are outside the catalog. Accessible empty topic pages are identified explicitly; HTTP success alone does not establish an article-bearing listing.
 
-The verification notes below distinguish direct HTML checks from indexed first-party evidence and blocked endpoints. Static catalogs represent this audit snapshot; BBC also supports live navigation discovery. Direct parsing produced candidates for 400 targets; 18 published coverage pages were explicitly empty and one listing contained only sponsored cards. Six Deloitte search requests were blocked. HR Dive, Marketing Dive, Payments Dive, and Lawfare intermittently returned HTTP 403 challenge pages; sequential retries verified every one of their destinations. Representative written articles were parsed for all 19 providers.
+The verification notes below distinguish direct HTML checks from blocked endpoints. Static catalogs represent this audit snapshot; BBC also supports live navigation discovery. Direct parsing produced candidates for 395 targets; 18 published coverage pages were explicitly empty and one listing contained only sponsored cards. Six Deloitte search requests were blocked. HR Dive, Marketing Dive, Payments Dive, and Lawfare intermittently returned HTTP 403 challenge pages. Sequential retries verified every HR Dive destination; five destinations returned a challenge on every attempt: Marketing Dive Agencies, Payments Dive Regulations & Policy, and Lawfare Intelligence, Criminal Justice & Rule of Law, and States & Localities. These five appear in the publishers’ current navigation menus and remain in the catalog with unverified candidate extraction. Representative written articles were parsed for 18 providers; Payments Dive article requests returned the challenge on every attempt.
 
-Each catalog table records the stable target key, label, first-party destination, HTTP/content status, and extracted candidate count on **2026-11-09**. The destination column gives both the requested and final URL for the current catalog; these URLs resolved without redirects during verification. Candidate counts use the provider’s parser on the fetched listing or discovery response, before any fetch limit; for destinations that needed a retry, the count comes from the successful request. An em dash means live candidate extraction could not be verified, not an empty listing. Temporary raw downloads are excluded from the repository. Bootstrap selections retain their stable keys; the additional targets are unselected by default.
+Each catalog table records the stable target key, label, first-party destination, HTTP/content status, and extracted candidate count on **2026-12-04**. The destination column gives both the requested and final URL for the current catalog; these URLs resolved without redirects during verification. Candidate counts use the provider’s parser on the fetched listing or discovery response, before any fetch limit; for destinations that needed a retry, the count comes from the successful request. An em dash means live candidate extraction could not be verified, not an empty listing. Temporary raw downloads are excluded from the repository. Bootstrap selections retain their stable keys; the additional targets are unselected by default.
 
 For an on-demand live audit and code update, use the repository skill [`$update-provider-categories`](../.codex/skills/update-provider-categories/SKILL.md). It covers all built-in providers by default, accepts a named provider subset, and supports an audit-only report.
 
@@ -29,39 +29,39 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - bootstrap state: enabled by default
 - default selected targets: `World`, `Technology`, `Business`, `Entertainment & Arts`
 - catalog behavior: Live discovery merges navigation categories with the built-in catalog. Regional `/news/world/*` pages and top-level editorial sections are supported. Candidate extraction is scoped to the main listing, excluding global navigation and footer promotions. Candidates include native news reports and written BBC features; live coverage, video pages, external links, and topic indexes are excluded.
-- verification: **2026-11-09**. All 27 destinations produced native written-article candidates within the main listing, and live navigation discovery returned the 27 built-in targets. Representative news and Culture feature articles supplied readable bodies, author names, and publication dates. Article metadata supports structured ReportageNewsArticle, NewsArticle, and Article records; publication dates use datePublished. Navigation links to deeper pages for China, India, and the nations’ politics, In Pictures galleries, and audio, video, and live destinations are outside the catalog.
+- verification: **2026-12-04**. All 27 destinations produced native written-article candidates within the main listing, and live navigation discovery returned the 27 built-in targets. Representative news and Culture feature articles supplied readable bodies, author names, and publication dates. Article metadata supports structured ReportageNewsArticle, NewsArticle, and Article records; publication dates use datePublished. Navigation links to deeper pages for China, India, and the nations’ politics, In Pictures galleries, and audio, video, and live destinations are outside the catalog.
 - first-party catalog reference: [publisher navigation or topic index](https://www.bbc.com/news)
-- article verification samples: [Written article](https://www.bbc.com/news/articles/c6y434dw8319o), [Culture](https://www.bbc.com/culture/article/20261106-why-the-300-year-old-novel-gullivers-travels-is-so-misunderstood)
+- article verification samples: [Written article](https://www.bbc.com/news/articles/c8zx9325q13eo), [Culture](https://www.bbc.com/culture/article/20261202-the-minute-details-in-jan-van-eycks-1434-masterpiece-that-could-unlock-its-mystery)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |
 | `world` | World | [/news/world](https://www.bbc.com/news/world) | 200 listing | 22 |
-| `technology` | Technology | [/technology](https://www.bbc.com/technology) | 200 listing | 25 |
+| `technology` | Technology | [/technology](https://www.bbc.com/technology) | 200 listing | 31 |
 | `business` | Business | [/business](https://www.bbc.com/business) | 200 listing | 34 |
-| `entertainment_and_arts` | Entertainment & Arts | [/culture/entertainment-news](https://www.bbc.com/culture/entertainment-news) | 200 listing | 20 |
+| `entertainment_and_arts` | Entertainment & Arts | [/culture/entertainment-news](https://www.bbc.com/culture/entertainment-news) | 200 listing | 17 |
 | `bbcindepth` | BBC InDepth | [/news/bbcindepth](https://www.bbc.com/news/bbcindepth) | 200 listing | 12 |
-| `science-environment` | Science & Environment | [/news/science_and_environment](https://www.bbc.com/news/science_and_environment) | 200 listing | 8 |
-| `health` | Health | [/health](https://www.bbc.com/health) | 200 listing | 41 |
+| `science-environment` | Science & Environment | [/news/science_and_environment](https://www.bbc.com/news/science_and_environment) | 200 listing | 9 |
+| `health` | Health | [/health](https://www.bbc.com/health) | 200 listing | 42 |
 | `newsbeat` | Newsbeat | [/news/newsbeat](https://www.bbc.com/news/newsbeat) | 200 listing | 12 |
-| `latest` | Latest | [/news](https://www.bbc.com/news) | 200 listing | 21 |
-| `us-canada` | US & Canada | [/news/us-canada](https://www.bbc.com/news/us-canada) | 200 listing | 19 |
-| `uk` | UK | [/news/uk](https://www.bbc.com/news/uk) | 200 listing | 20 |
+| `latest` | Latest | [/news](https://www.bbc.com/news) | 200 listing | 24 |
+| `us-canada` | US & Canada | [/news/us-canada](https://www.bbc.com/news/us-canada) | 200 listing | 13 |
+| `uk` | UK | [/news/uk](https://www.bbc.com/news/uk) | 200 listing | 18 |
 | `world/africa` | Africa | [/news/world/africa](https://www.bbc.com/news/world/africa) | 200 listing | 13 |
-| `world/asia` | Asia | [/news/world/asia](https://www.bbc.com/news/world/asia) | 200 listing | 15 |
-| `world/australia` | Australia | [/news/world/australia](https://www.bbc.com/news/world/australia) | 200 listing | 9 |
-| `world/europe` | Europe | [/news/world/europe](https://www.bbc.com/news/world/europe) | 200 listing | 21 |
-| `world/latin_america` | Latin America | [/news/world/latin_america](https://www.bbc.com/news/world/latin_america) | 200 listing | 16 |
-| `world/middle_east` | Middle East | [/news/world/middle_east](https://www.bbc.com/news/world/middle_east) | 200 listing | 17 |
-| `bbcverify` | BBC Verify | [/news/bbcverify](https://www.bbc.com/news/bbcverify) | 200 listing | 20 |
-| `politics` | UK Politics | [/news/politics](https://www.bbc.com/news/politics) | 200 listing | 26 |
-| `england` | England | [/news/england](https://www.bbc.com/news/england) | 200 listing | 26 |
-| `northern_ireland` | Northern Ireland | [/news/northern_ireland](https://www.bbc.com/news/northern_ireland) | 200 listing | 21 |
-| `scotland` | Scotland | [/news/scotland](https://www.bbc.com/news/scotland) | 200 listing | 17 |
-| `wales` | Wales | [/news/wales](https://www.bbc.com/news/wales) | 200 listing | 16 |
-| `culture` | Culture | [/culture](https://www.bbc.com/culture) | 200 listing | 36 |
+| `world/asia` | Asia | [/news/world/asia](https://www.bbc.com/news/world/asia) | 200 listing | 17 |
+| `world/australia` | Australia | [/news/world/australia](https://www.bbc.com/news/world/australia) | 200 listing | 12 |
+| `world/europe` | Europe | [/news/world/europe](https://www.bbc.com/news/world/europe) | 200 listing | 18 |
+| `world/latin_america` | Latin America | [/news/world/latin_america](https://www.bbc.com/news/world/latin_america) | 200 listing | 15 |
+| `world/middle_east` | Middle East | [/news/world/middle_east](https://www.bbc.com/news/world/middle_east) | 200 listing | 16 |
+| `bbcverify` | BBC Verify | [/news/bbcverify](https://www.bbc.com/news/bbcverify) | 200 listing | 19 |
+| `politics` | UK Politics | [/news/politics](https://www.bbc.com/news/politics) | 200 listing | 25 |
+| `england` | England | [/news/england](https://www.bbc.com/news/england) | 200 listing | 28 |
+| `northern_ireland` | Northern Ireland | [/news/northern_ireland](https://www.bbc.com/news/northern_ireland) | 200 listing | 24 |
+| `scotland` | Scotland | [/news/scotland](https://www.bbc.com/news/scotland) | 200 listing | 26 |
+| `wales` | Wales | [/news/wales](https://www.bbc.com/news/wales) | 200 listing | 17 |
+| `culture` | Culture | [/culture](https://www.bbc.com/culture) | 200 listing | 34 |
 | `arts` | Arts | [/arts](https://www.bbc.com/arts) | 200 listing | 28 |
-| `travel` | Travel | [/travel](https://www.bbc.com/travel) | 200 listing | 43 |
-| `earth` | Earth | [/future-planet](https://www.bbc.com/future-planet) | 200 listing | 24 |
+| `travel` | Travel | [/travel](https://www.bbc.com/travel) | 200 listing | 42 |
+| `earth` | Earth | [/future-planet](https://www.bbc.com/future-planet) | 200 listing | 21 |
 
 
 ### 9to5Mac
@@ -70,31 +70,31 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - bootstrap state: disabled by default
 - default selected targets: `Latest`, `iPhone`, `Mac`, `iPad`, `Apple Watch`
 - catalog behavior: Static guide-backed catalog with the site root as Latest. Candidate extraction accepts native written articles and excludes podcast cards.
-- verification: **2026-11-09**. All 30 destinations produced written-article candidates. The primary navigation lists the catalog’s product families and services together with individual product models and podcast shows, which are outside the catalog. A representative macOS article supplied a readable body, author, and publication date.
+- verification: **2026-12-04**. All 30 destinations produced written-article candidates. The header navigation lists the catalog’s product families and services together with individual product models and podcast shows, which are outside the catalog. The AI, iOS, macOS, watchOS, and App Store guides are absent from the header; their guide pages are published and produced candidates. A representative Apple TV article supplied a readable body, author, and publication date.
 - first-party catalog reference: [publisher navigation or topic index](https://9to5mac.com/)
-- article verification samples: [Written article](https://9to5mac.com/2026/11/08/macos-changes-for-full-disk-access-ai-agents-imessage/)
+- article verification samples: [Written article](https://9to5mac.com/2026/12/03/apple-tvs-new-fraggle-rock-holiday-special-now-available-to-stream/)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |
-| `latest` | Latest | [/](https://9to5mac.com/) | 200 listing | 27 |
+| `latest` | Latest | [/](https://9to5mac.com/) | 200 listing | 23 |
 | `iphone` | iPhone | [/guides/iphone/](https://9to5mac.com/guides/iphone/) | 200 listing | 24 |
 | `mac` | Mac | [/guides/mac/](https://9to5mac.com/guides/mac/) | 200 listing | 24 |
 | `ipad` | iPad | [/guides/ipad/](https://9to5mac.com/guides/ipad/) | 200 listing | 23 |
 | `apple-watch` | Apple Watch | [/guides/apple-watch/](https://9to5mac.com/guides/apple-watch/) | 200 listing | 24 |
-| `vision-pro` | Vision Pro | [/guides/vision-pro/](https://9to5mac.com/guides/vision-pro/) | 200 listing | 24 |
-| `apple-tv` | Apple TV | [/guides/apple-tv/](https://9to5mac.com/guides/apple-tv/) | 200 listing | 24 |
+| `vision-pro` | Vision Pro | [/guides/vision-pro/](https://9to5mac.com/guides/vision-pro/) | 200 listing | 23 |
+| `apple-tv` | Apple TV | [/guides/apple-tv/](https://9to5mac.com/guides/apple-tv/) | 200 listing | 23 |
 | `airpods` | AirPods | [/guides/airpods/](https://9to5mac.com/guides/airpods/) | 200 listing | 24 |
 | `homekit` | HomeKit | [/guides/homekit/](https://9to5mac.com/guides/homekit/) | 200 listing | 24 |
 | `reviews` | Reviews | [/guides/review/](https://9to5mac.com/guides/review/) | 200 listing | 23 |
 | `how-to` | How Tos | [/guides/how-to/](https://9to5mac.com/guides/how-to/) | 200 listing | 6 |
 | `app-store` | App Store | [/guides/app-store/](https://9to5mac.com/guides/app-store/) | 200 listing | 24 |
 | `apple-music` | Apple Music | [/guides/apple-music/](https://9to5mac.com/guides/apple-music/) | 200 listing | 24 |
-| `carplay` | CarPlay | [/guides/carplay/](https://9to5mac.com/guides/carplay/) | 200 listing | 21 |
+| `carplay` | CarPlay | [/guides/carplay/](https://9to5mac.com/guides/carplay/) | 200 listing | 22 |
 | `siri` | Siri | [/guides/siri/](https://9to5mac.com/guides/siri/) | 200 listing | 24 |
 | `apple-silicon` | Apple Silicon | [/guides/apple-silicon/](https://9to5mac.com/guides/apple-silicon/) | 200 listing | 23 |
 | `apple-arcade` | Apple Arcade | [/guides/apple-arcade/](https://9to5mac.com/guides/apple-arcade/) | 200 listing | 24 |
 | `aapl` | AAPL | [/guides/aapl/](https://9to5mac.com/guides/aapl/) | 200 listing | 24 |
-| `ios` | iOS | [/guides/ios/](https://9to5mac.com/guides/ios/) | 200 listing | 23 |
+| `ios` | iOS | [/guides/ios/](https://9to5mac.com/guides/ios/) | 200 listing | 22 |
 | `ipados` | iPadOS | [/guides/ipados/](https://9to5mac.com/guides/ipados/) | 200 listing | 23 |
 | `macos` | macOS | [/guides/macos/](https://9to5mac.com/guides/macos/) | 200 listing | 24 |
 | `watchos` | watchOS | [/guides/watchos/](https://9to5mac.com/guides/watchos/) | 200 listing | 24 |
@@ -114,15 +114,15 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - bootstrap state: disabled by default
 - default selected targets: `Latest`, `Pixel`, `Android`, `Chrome`, `TV`, `Workspace`
 - catalog behavior: Static guide-backed catalog covering product families, Android manufacturers, and Workspace services with the site root as Latest and feature-backed Reviews and Exclusives. Taxonomy classes for YouTube topics are supported while embedded video and podcast cards are excluded.
-- verification: **2026-11-09**. All 35 destinations produced written-article candidates. The primary navigation matches the catalog apart from individual product models, Android 17, newsletters, and videos, which are outside the catalog. A representative review supplied a readable body, author, and publication date. Cars and some guide pages contain older archive material.
+- verification: **2026-12-04**. All 35 destinations produced written-article candidates. The header navigation groups the Pixel, Nest, Android, Chrome, TV, Workspace, and YouTube destinations and links Exclusives, Gemini, and Reviews; individual product models, Android 17, newsletters, and videos are outside the catalog. The Assistant, Smart Home, Cars, How Tos, and Deals guides are absent from the header; their guide pages are published and produced candidates. A representative Pixel update article supplied a readable body, author, and publication date. Cars and some guide pages contain older archive material.
 - first-party catalog reference: [publisher navigation or topic index](https://9to5google.com/)
-- article verification samples: [Written article](https://9to5google.com/2026/11/05/droiddeck/)
+- article verification samples: [Written article](https://9to5google.com/2026/12/02/android-17-december-pixel-update/)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |
 | `latest` | Latest | [/](https://9to5google.com/) | 200 listing | 23 |
 | `pixel` | Pixel | [/guides/google-pixel/](https://9to5google.com/guides/google-pixel/) | 200 listing | 24 |
-| `android` | Android | [/guides/android/](https://9to5google.com/guides/android/) | 200 listing | 24 |
+| `android` | Android | [/guides/android/](https://9to5google.com/guides/android/) | 200 listing | 23 |
 | `chrome` | Chrome | [/guides/google-chrome/](https://9to5google.com/guides/google-chrome/) | 200 listing | 24 |
 | `tv` | TV | [/guides/google-tv/](https://9to5google.com/guides/google-tv/) | 200 listing | 23 |
 | `workspace` | Workspace | [/guides/google-workspace/](https://9to5google.com/guides/google-workspace/) | 200 listing | 24 |
@@ -141,8 +141,8 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 | `youtube-music` | YouTube Music | [/guides/youtube-music/](https://9to5google.com/guides/youtube-music/) | 200 listing | 24 |
 | `youtube-tv` | YouTube TV | [/guides/youtube-tv/](https://9to5google.com/guides/youtube-tv/) | 200 listing | 24 |
 | `exclusives` | Exclusives | [/feature/exclusives/](https://9to5google.com/feature/exclusives/) | 200 listing | 24 |
-| `pixel-watch` | Pixel Watch | [/guides/google-pixel-watch/](https://9to5google.com/guides/google-pixel-watch/) | 200 listing | 23 |
-| `samsung` | Samsung | [/guides/samsung/](https://9to5google.com/guides/samsung/) | 200 listing | 23 |
+| `pixel-watch` | Pixel Watch | [/guides/google-pixel-watch/](https://9to5google.com/guides/google-pixel-watch/) | 200 listing | 24 |
+| `samsung` | Samsung | [/guides/samsung/](https://9to5google.com/guides/samsung/) | 200 listing | 24 |
 | `oneplus` | OnePlus | [/guides/oneplus/](https://9to5google.com/guides/oneplus/) | 200 listing | 24 |
 | `oppo` | Oppo | [/guides/oppo/](https://9to5google.com/guides/oppo/) | 200 listing | 24 |
 | `xiaomi` | Xiaomi | [/guides/xiaomi/](https://9to5google.com/guides/xiaomi/) | 200 listing | 24 |
@@ -163,25 +163,25 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - bootstrap state: disabled by default
 - default selected targets: `Latest`, `Startups`, `Venture`, `AI`, `Security`
 - catalog behavior: Static catalog covering the editorial Topics menu, including its featured company topics. Latest uses `/latest/`; AI uses the artificial-intelligence category.
-- verification: **2026-11-09**. The Topics menu matches the catalog. All 33 destinations produced written-article candidates; a representative article supplied a readable body, author, and publication date.
+- verification: **2026-12-04**. The Topics menu matches the catalog. All 33 destinations produced written-article candidates; a representative article supplied a readable body, author, and publication date.
 - first-party catalog reference: [publisher navigation or topic index](https://techcrunch.com/)
-- article verification samples: [Written article](https://techcrunch.com/2026/11/08/is-jensen-huangs-job-on-the-line-yales-jeffrey-sonnenfeld-estimates-its-about-a-50-50/)
+- article verification samples: [Written article](https://techcrunch.com/2026/12/04/a-former-textile-factory-in-lithuania-aims-to-become-europes-largest-tech-campus/)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |
 | `latest` | Latest | [/latest/](https://techcrunch.com/latest/) | 200 listing | 20 |
-| `startups` | Startups | [/category/startups/](https://techcrunch.com/category/startups/) | 200 listing | 27 |
-| `venture` | Venture | [/category/venture/](https://techcrunch.com/category/venture/) | 200 listing | 28 |
-| `ai` | AI | [/category/artificial-intelligence/](https://techcrunch.com/category/artificial-intelligence/) | 200 listing | 28 |
-| `security` | Security | [/category/security/](https://techcrunch.com/category/security/) | 200 listing | 27 |
+| `startups` | Startups | [/category/startups/](https://techcrunch.com/category/startups/) | 200 listing | 29 |
+| `venture` | Venture | [/category/venture/](https://techcrunch.com/category/venture/) | 200 listing | 29 |
+| `ai` | AI | [/category/artificial-intelligence/](https://techcrunch.com/category/artificial-intelligence/) | 200 listing | 30 |
+| `security` | Security | [/category/security/](https://techcrunch.com/category/security/) | 200 listing | 30 |
 | `apps` | Apps | [/category/apps/](https://techcrunch.com/category/apps/) | 200 listing | 30 |
 | `fintech` | Fintech | [/category/fintech/](https://techcrunch.com/category/fintech/) | 200 listing | 30 |
 | `enterprise` | Enterprise | [/category/enterprise/](https://techcrunch.com/category/enterprise/) | 200 listing | 30 |
 | `climate` | Climate | [/category/climate/](https://techcrunch.com/category/climate/) | 200 listing | 30 |
-| `robotics` | Robotics | [/category/robotics/](https://techcrunch.com/category/robotics/) | 200 listing | 28 |
-| `government-policy` | Government & Policy | [/category/government-policy/](https://techcrunch.com/category/government-policy/) | 200 listing | 29 |
+| `robotics` | Robotics | [/category/robotics/](https://techcrunch.com/category/robotics/) | 200 listing | 27 |
+| `government-policy` | Government & Policy | [/category/government-policy/](https://techcrunch.com/category/government-policy/) | 200 listing | 30 |
 | `apple` | Apple | [/tag/apple/](https://techcrunch.com/tag/apple/) | 200 listing | 30 |
-| `amazon` | Amazon | [/tag/amazon/](https://techcrunch.com/tag/amazon/) | 200 listing | 28 |
+| `amazon` | Amazon | [/tag/amazon/](https://techcrunch.com/tag/amazon/) | 200 listing | 29 |
 | `biotech-health` | Biotech & Health | [/category/biotech-health/](https://techcrunch.com/category/biotech-health/) | 200 listing | 30 |
 | `cloud-computing` | Cloud Computing | [/tag/cloud-computing/](https://techcrunch.com/tag/cloud-computing/) | 200 listing | 29 |
 | `commerce` | Commerce | [/category/commerce/](https://techcrunch.com/category/commerce/) | 200 listing | 30 |
@@ -193,15 +193,15 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 | `google` | Google | [/tag/google/](https://techcrunch.com/tag/google/) | 200 listing | 30 |
 | `hardware` | Hardware | [/category/hardware/](https://techcrunch.com/category/hardware/) | 200 listing | 30 |
 | `instagram` | Instagram | [/tag/instagram/](https://techcrunch.com/tag/instagram/) | 200 listing | 30 |
-| `layoffs` | Layoffs | [/tag/layoffs/](https://techcrunch.com/tag/layoffs/) | 200 listing | 28 |
+| `layoffs` | Layoffs | [/tag/layoffs/](https://techcrunch.com/tag/layoffs/) | 200 listing | 30 |
 | `media-entertainment` | Media & Entertainment | [/category/media-entertainment/](https://techcrunch.com/category/media-entertainment/) | 200 listing | 30 |
-| `meta` | Meta | [/tag/meta/](https://techcrunch.com/tag/meta/) | 200 listing | 29 |
+| `meta` | Meta | [/tag/meta/](https://techcrunch.com/tag/meta/) | 200 listing | 30 |
 | `microsoft` | Microsoft | [/tag/microsoft/](https://techcrunch.com/tag/microsoft/) | 200 listing | 30 |
 | `privacy` | Privacy | [/category/privacy/](https://techcrunch.com/category/privacy/) | 200 listing | 30 |
 | `social` | Social | [/category/social/](https://techcrunch.com/category/social/) | 200 listing | 30 |
 | `space` | Space | [/category/space/](https://techcrunch.com/category/space/) | 200 listing | 30 |
 | `tiktok` | TikTok | [/tag/tiktok/](https://techcrunch.com/tag/tiktok/) | 200 listing | 30 |
-| `transportation` | Transportation | [/category/transportation/](https://techcrunch.com/category/transportation/) | 200 listing | 30 |
+| `transportation` | Transportation | [/category/transportation/](https://techcrunch.com/category/transportation/) | 200 listing | 29 |
 
 
 ### The Hacker News
@@ -209,17 +209,17 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - provider id: `thehackernews`
 - bootstrap state: disabled by default
 - default selected targets: `Threat Intelligence`, `Cyber Attacks`, `Vulnerabilities`, `Expert Insights`
-- catalog behavior: Static catalog of the four written-news sections in site navigation. Vulnerabilities uses the `/search/label/Vulnerability` label linked from the navigation. Candidate extraction accepts dated news articles and Expert Insights articles under `/expert-insights/`. Article parsing reads Blogger author and datePublished metadata and treats the site name as no named author.
-- verification: **2026-11-09**. The homepage navigation lists Threat Intelligence, Vulnerabilities, Cyber Attacks, and Expert Insights. All four destinations returned HTTP 200 and produced written-article candidates; the Expert Insights listing also links one older news article. Representative news and Expert Insights articles supplied readable bodies and publication dates. The news article supplied its author; Expert Insights articles credited to The Hacker News have no named author.
+- catalog behavior: Static catalog of the four written-news sections in site navigation. Vulnerabilities uses the `/search/label/Vulnerability` label linked from the navigation. Candidate extraction accepts dated news articles and Expert Insights articles under `/expert-insights/`. Article parsing reads Blogger author and datePublished metadata, treats the site name as no named author, and excludes hidden Blogger image fields from article bodies.
+- verification: **2026-12-04**. The homepage navigation lists Threat Intelligence, Vulnerabilities, Cyber Attacks, and Expert Insights. All four destinations returned HTTP 200 and produced written-article candidates. Representative news and Expert Insights articles supplied readable bodies and publication dates. The news article supplied its author; Expert Insights articles credited to The Hacker News have no named author.
 - first-party catalog references: [publisher navigation](https://thehackernews.com/), [Expert Insights](https://thehackernews.com/expert-insights/)
-- article verification samples: [Written article](https://thehackernews.com/2026/11/cisa-flags-sonicwall-sonicos-mfa-bypass.html), [Expert Insights](https://thehackernews.com/expert-insights/2026/11/pedm-vs-standing-elevated-privileges.html)
+- article verification samples: [Written article](https://thehackernews.com/2026/12/new-unpatched-zimbra-flaw-lets-hackers.html), [Expert Insights](https://thehackernews.com/expert-insights/2026/12/robots-are-reading-your-emailhackers.html)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |
-| `threat-intelligence` | Threat Intelligence | [/search/label/Threat%20Intelligence](https://thehackernews.com/search/label/Threat%20Intelligence) | 200 listing | 43 |
+| `threat-intelligence` | Threat Intelligence | [/search/label/Threat%20Intelligence](https://thehackernews.com/search/label/Threat%20Intelligence) | 200 listing | 45 |
 | `cyber-attacks` | Cyber Attacks | [/search/label/Cyber%20Attack](https://thehackernews.com/search/label/Cyber%20Attack) | 200 listing | 45 |
-| `vulnerabilities` | Vulnerabilities | [/search/label/Vulnerability](https://thehackernews.com/search/label/Vulnerability) | 200 listing | 45 |
-| `expert-insights` | Expert Insights | [/expert-insights/](https://thehackernews.com/expert-insights/) | 200 listing | 22 |
+| `vulnerabilities` | Vulnerabilities | [/search/label/Vulnerability](https://thehackernews.com/search/label/Vulnerability) | 200 listing | 41 |
+| `expert-insights` | Expert Insights | [/expert-insights/](https://thehackernews.com/expert-insights/) | 200 listing | 21 |
 
 
 ### Ars Technica
@@ -228,9 +228,9 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - bootstrap state: disabled by default
 - default selected targets: `Latest`, `Tech`, `Science`, `Security`
 - catalog behavior: Static mixed catalog with a catch-all Latest feed, the editorial sections, and the Features and Reviews categories from the Sections menu.
-- verification: **2026-11-09**. All 14 destinations produced written-article candidates. The Sections menu lists the eleven editorial sections followed by Feature and Reviews; their category pages are titled Features and Reviews. The navigation and section headings identify Tech and Policy; their stable keys are gadgets and tech-policy. A representative article and a review supplied readable bodies, authors, and publication dates.
+- verification: **2026-12-04**. All 14 destinations produced written-article candidates. The Sections menu lists the eleven editorial sections followed by Feature and Reviews; their category pages are titled Features and Reviews. The navigation and section headings identify Tech and Policy; their stable keys are gadgets and tech-policy. A representative article and a review supplied readable bodies, authors, and publication dates.
 - first-party catalog reference: [publisher navigation or topic index](https://arstechnica.com/)
-- article verification samples: [Written article](https://arstechnica.com/apple/2026/11/its-a-weird-time-to-buy-a-laptop-but-the-new-macbook-pro-doesnt-skimp-on-quality/), [Reviews](https://arstechnica.com/reviews/2026/10/the-surface-laptop-ultra-delivers-on-most-of-microsofts-promises/)
+- article verification samples: [Written article](https://arstechnica.com/features/2026/12/our-24-favorite-michael-caine-performances/), [Reviews](https://arstechnica.com/reviews/2026/11/review-the-asus-proart-p16-offers-a-glimpse-of-a-future-powered-by-local-ai/)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |
@@ -256,19 +256,19 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - bootstrap state: disabled by default
 - default selected targets: `Talent`, `Comp & Benefits`
 - catalog behavior: Static catalog covering the navigation topic menu. Article authors come from sailthru.author metadata, which also covers contributor bylines without author links.
-- verification: **2026-11-09**. The navigation topic menu matches the catalog; the menu abbreviates HR Management as HR Mgmt. All eight destinations produced written-article candidates. Representative staff and contributor articles supplied readable bodies, authors, and publication dates through sailthru metadata. Article requests intermittently returned an HTTP 403 JavaScript challenge; retries succeeded.
+- verification: **2026-12-04**. The navigation topic menu matches the catalog; the menu abbreviates HR Management as HR Mgmt. All eight destinations produced written-article candidates. Listing requests intermittently returned an HTTP 403 JavaScript challenge; sequential retries succeeded for every destination. A representative staff article supplied a readable body, author, and publication date through sailthru metadata.
 - first-party catalog reference: [publisher navigation or topic index](https://www.hrdive.com/)
-- article verification samples: [Contributor article](https://www.hrdive.com/news/workers-are-facing-a-crisis-of-disengagement/874016/)
+- article verification samples: [Written article](https://www.hrdive.com/news/10-human-skills-for-working-with-ai/876324/)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |
 | `talent` | Talent | [/topic/talent/](https://www.hrdive.com/topic/talent/) | 200 listing | 24 |
-| `compensation-benefits` | Comp & Benefits | [/topic/compensation-benefits/](https://www.hrdive.com/topic/compensation-benefits/) | 200 listing | 22 |
-| `diversity-inclusion` | Diversity & Inclusion | [/topic/diversity-inclusion/](https://www.hrdive.com/topic/diversity-inclusion/) | 200 listing | 23 |
-| `learning` | Learning | [/topic/learning/](https://www.hrdive.com/topic/learning/) | 200 listing | 24 |
-| `hr-management` | HR Management | [/topic/hr-management/](https://www.hrdive.com/topic/hr-management/) | 200 listing | 20 |
-| `compliance` | Compliance | [/topic/legal/](https://www.hrdive.com/topic/legal/) | 200 listing | 25 |
-| `hr-technology-analytics` | Tech & Analytics | [/topic/hr-technology-analytics/](https://www.hrdive.com/topic/hr-technology-analytics/) | 200 listing | 20 |
+| `compensation-benefits` | Comp & Benefits | [/topic/compensation-benefits/](https://www.hrdive.com/topic/compensation-benefits/) | 200 listing | 21 |
+| `diversity-inclusion` | Diversity & Inclusion | [/topic/diversity-inclusion/](https://www.hrdive.com/topic/diversity-inclusion/) | 200 listing | 24 |
+| `learning` | Learning | [/topic/learning/](https://www.hrdive.com/topic/learning/) | 200 listing | 25 |
+| `hr-management` | HR Management | [/topic/hr-management/](https://www.hrdive.com/topic/hr-management/) | 200 listing | 18 |
+| `compliance` | Compliance | [/topic/legal/](https://www.hrdive.com/topic/legal/) | 200 listing | 24 |
+| `hr-technology-analytics` | Tech & Analytics | [/topic/hr-technology-analytics/](https://www.hrdive.com/topic/hr-technology-analytics/) | 200 listing | 18 |
 | `state-local-laws` | State & Local Laws | [/topic/state-local-laws/](https://www.hrdive.com/topic/state-local-laws/) | 200 listing | 5 |
 
 
@@ -278,23 +278,23 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - bootstrap state: disabled by default
 - default selected targets: `Health Tech`, `Devices & Diagnostics`
 - catalog behavior: Static catalog of written news, channels, and contributor articles. Sponsored and webinar destinations are excluded.
-- verification: **2026-11-09**. All 11 destinations produced written-article candidates; a representative article supplied a readable body, author, and publication date. The header menu lists News, Health Tech, BioPharma, Devices & Diagnostics, Consumer / Employer, and Contributors. Pharma, Hospitals, and Physicians appear only as article category labels and are outside the catalog.
+- verification: **2026-12-04**. All 11 destinations produced written-article candidates; a representative article supplied a readable body, author, and publication date. The header menu lists News, Health Tech, BioPharma, Devices & Diagnostics, Consumer / Employer, and Contributors. Pharma, Hospitals, and Physicians appear only as article category labels and are outside the catalog.
 - first-party catalog reference: [publisher navigation or topic index](https://medcitynews.com/)
-- article verification samples: [Written article](https://medcitynews.com/2026/11/myths-of-customer-discovery/)
+- article verification samples: [Written article](https://medcitynews.com/2026/12/thrive-mobile-md-ally-partner-to-offer-a-one-tap-alternative-to-the-er/)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |
-| `health-tech` | Health Tech | [/category/channel/health-tech/](https://medcitynews.com/category/channel/health-tech/) | 200 listing | 12 |
-| `biopharma` | BioPharma | [/category/channel/biopharma/](https://medcitynews.com/category/channel/biopharma/) | 200 listing | 13 |
-| `medical-devices-and-diagnostics` | Devices & Diagnostics | [/category/channel/medical-devices-and-diagnostics/](https://medcitynews.com/category/channel/medical-devices-and-diagnostics/) | 200 listing | 15 |
-| `consumer-employer` | Consumer / Employer | [/category/channel/consumer-employer/](https://medcitynews.com/category/channel/consumer-employer/) | 200 listing | 15 |
+| `health-tech` | Health Tech | [/category/channel/health-tech/](https://medcitynews.com/category/channel/health-tech/) | 200 listing | 10 |
+| `biopharma` | BioPharma | [/category/channel/biopharma/](https://medcitynews.com/category/channel/biopharma/) | 200 listing | 15 |
+| `medical-devices-and-diagnostics` | Devices & Diagnostics | [/category/channel/medical-devices-and-diagnostics/](https://medcitynews.com/category/channel/medical-devices-and-diagnostics/) | 200 listing | 11 |
+| `consumer-employer` | Consumer / Employer | [/category/channel/consumer-employer/](https://medcitynews.com/category/channel/consumer-employer/) | 200 listing | 11 |
 | `news` | News | [/category/news/](https://medcitynews.com/category/news/) | 200 listing | 13 |
 | `contributors` | Contributors | [/category/medcity-influencers/](https://medcitynews.com/category/medcity-influencers/) | 200 listing | 15 |
-| `artificial-intelligence` | Artificial Intelligence | [/category/channel/artificial-intelligence/](https://medcitynews.com/category/channel/artificial-intelligence/) | 200 listing | 14 |
-| `startups` | Startups | [/category/channel/startup-channel/](https://medcitynews.com/category/channel/startup-channel/) | 200 listing | 15 |
-| `payers` | Payers | [/category/channel/payers/](https://medcitynews.com/category/channel/payers/) | 200 listing | 13 |
-| `providers` | Providers | [/category/channel/providers/](https://medcitynews.com/category/channel/providers/) | 200 listing | 14 |
-| `policy` | Policy | [/category/channel/politics-channel/](https://medcitynews.com/category/channel/politics-channel/) | 200 listing | 14 |
+| `artificial-intelligence` | Artificial Intelligence | [/category/channel/artificial-intelligence/](https://medcitynews.com/category/channel/artificial-intelligence/) | 200 listing | 13 |
+| `startups` | Startups | [/category/channel/startup-channel/](https://medcitynews.com/category/channel/startup-channel/) | 200 listing | 12 |
+| `payers` | Payers | [/category/channel/payers/](https://medcitynews.com/category/channel/payers/) | 200 listing | 12 |
+| `providers` | Providers | [/category/channel/providers/](https://medcitynews.com/category/channel/providers/) | 200 listing | 13 |
+| `policy` | Policy | [/category/channel/politics-channel/](https://medcitynews.com/category/channel/politics-channel/) | 200 listing | 15 |
 
 
 ### Hyperallergic
@@ -302,10 +302,10 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - provider id: `hyperallergic`
 - bootstrap state: disabled by default
 - default selected targets: `News`, `Reviews`
-- catalog behavior: Static tag-backed editorial catalog. Reviews, Features, Interviews, Guides, and Announcements use singular tag paths. Explicit Community, Opportunities, and Announcements targets accept editorial posts in those sections; sponsored cards remain excluded.
-- verification: **2026-11-09**. Eleven destinations produced eligible written-article candidates; a representative article supplied a readable body, author, and publication date. Announcements returned HTTP 200 with only sponsored cards and zero eligible candidates. It is a valid published listing; sponsored cards are excluded for every target. The navigation’s Podcast and Crosswords tags are outside the written-article catalog.
+- catalog behavior: Static tag-backed editorial catalog. Reviews, Features, Interviews, Guides, and Announcements use singular tag paths. Candidate extraction reads the tag page’s spotlight story and post feed within the main content; the header’s trending cards are excluded. Explicit Community, Opportunities, and Announcements targets accept editorial posts in those sections, and Community and Opportunities cards are excluded from the other targets. Cards tagged Sponsored are excluded for every target. Article authors come from the byline’s author names.
+- verification: **2026-12-04**. Eleven destinations produced eligible written-article candidates. Announcements returned HTTP 200 with only sponsored cards and zero eligible candidates; it is a valid published listing. The Opportunities listing contains six sponsored cards, which are excluded. The header navigation lists News, Features, Opinion, Reviews, Interviews, Guides, Books, Film, Podcast, Comics, Crosswords, Newsletters, Opportunities, and Announcements; Podcast and Crosswords are outside the written-article catalog. The Community tag page is published and absent from the header. Representative news and opinion articles supplied titles, authors, publication dates, and readable bodies. Articles behind Hyperallergic’s free-account wall serve only their preview paragraphs to the HTTP provider.
 - first-party catalog reference: [publisher navigation or topic index](https://hyperallergic.com/)
-- article verification samples: [Written article](https://hyperallergic.com/pablo-helguera-to-helm-the-new-schools-vera-list-center/)
+- article verification samples: [News preview](https://hyperallergic.com/mona-chalabi-named-first-artist-in-residence-at-nyc-mayors-office/), [Opinion](https://hyperallergic.com/why-did-the-us-stop-tracking-its-trillion-dollar-creative-economy/)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |
@@ -314,7 +314,7 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 | `opinion` | Opinion | [/tag/opinion/](https://hyperallergic.com/tag/opinion/) | 200 listing | 12 |
 | `film` | Film | [/tag/film/](https://hyperallergic.com/tag/film/) | 200 listing | 12 |
 | `features` | Features | [/tag/feature/](https://hyperallergic.com/tag/feature/) | 200 listing | 12 |
-| `interviews` | Interviews | [/tag/interview/](https://hyperallergic.com/tag/interview/) | 200 listing | 12 |
+| `interviews` | Interviews | [/tag/interview/](https://hyperallergic.com/tag/interview/) | 200 listing | 9 |
 | `community` | Community | [/tag/community/](https://hyperallergic.com/tag/community/) | 200 listing | 12 |
 | `guides` | Guides | [/tag/guide/](https://hyperallergic.com/tag/guide/) | 200 listing | 12 |
 | `opportunities` | Opportunities | [/tag/opportunities/](https://hyperallergic.com/tag/opportunities/) | 200 listing | 6 |
@@ -329,13 +329,13 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - bootstrap state: disabled by default
 - default selected targets: `Latest`, `Higher Education`
 - catalog behavior: Static catalog using the homepage for Latest and `/coverage-areas/*` for the published coverage-area catalog. Written article URLs support both undated slugs and dated archive slugs. Podcast cards and the EdSurge Podcast coverage area are excluded.
-- verification: **2026-11-09**. The homepage produced written candidates; a representative article supplied a readable body, author, and date. All 18 coverage-area pages, including Attendance and Civics, returned HTTP 200 with “No Articles Available under this topic” and zero candidates. The server-rendered HTML carries only this empty state; coverage-area article lists load in the browser from an Algolia search index, which the HTTP provider does not query. Higher Education is absent from the current coverage-area menu, and its page is published. Education Workforce uses /coverage-areas/education-workforce; the trailing-hyphen navigation link returns HTTP 404. Empty topics have no cross-category fallback.
+- verification: **2026-12-04**. The homepage produced written candidates; a representative article supplied a readable body, author, and date. All 18 coverage-area pages, including Attendance and Civics, returned HTTP 200 with “No Articles Available under this topic” and zero candidates. The server-rendered HTML carries only this empty state; coverage-area article lists load in the browser from an Algolia search index, which the HTTP provider does not query. The navigation menu lists 16 coverage areas. Higher Education, Attendance, and Civics are absent from that menu and appear in the published A–Z coverage-area index at /coverage-areas; the rest of that exhaustive index, including Leadership and Professional Development, is outside the catalog. Education Workforce uses /coverage-areas/education-workforce; the trailing-hyphen navigation link returns HTTP 404. Empty topics have no cross-category fallback.
 - first-party catalog reference: [publisher navigation or topic index](https://www.edsurge.com/)
-- article verification samples: [Written article](https://www.edsurge.com/news/finding-our-way-forward-the-struggle-and-promise-of-ai-literacy)
+- article verification samples: [Written article](https://www.edsurge.com/news/microsoft-pledges-to-bake-safety-into-its-ai-for-schools-some-observers-want-more)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |
-| `latest` | Latest | [/](https://www.edsurge.com/) | 200 listing | 9 |
+| `latest` | Latest | [/](https://www.edsurge.com/) | 200 listing | 12 |
 | `higher-ed` | Higher Education | [/coverage-areas/higher-education](https://www.edsurge.com/coverage-areas/higher-education) | 200 explicit empty | 0 |
 | `artificial-intelligence` | Artificial Intelligence | [/coverage-areas/artificial-intelligence](https://www.edsurge.com/coverage-areas/artificial-intelligence) | 200 explicit empty | 0 |
 | `career-readiness` | Career Readiness | [/coverage-areas/career-readiness](https://www.edsurge.com/coverage-areas/career-readiness) | 200 explicit empty | 0 |
@@ -362,22 +362,22 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - bootstrap state: disabled by default
 - default selected targets: `Brand Strategy`, `Social Media`
 - catalog behavior: Static topic catalog with Marketing mapped to the homepage. Topic paths preserve the publisher’s capitalization, including Social Media and Video. Article authors come from sailthru.author metadata, which also covers contributor bylines without author links.
-- verification: **2026-11-09**. The navigation topic menu matches the catalog. All 11 destinations produced written-article candidates. Listing and article requests intermittently returned an HTTP 403 JavaScript challenge; sequential retries succeeded for every destination. Representative staff and contributor articles supplied readable bodies, authors, and publication dates through sailthru metadata. Social Media and Video paths retain publisher capitalization.
+- verification: **2026-12-04**. The navigation topic menu matches the catalog. Ten destinations produced written-article candidates. Listing requests intermittently returned an HTTP 403 JavaScript challenge; Agencies returned the challenge on every attempt across four sequential retry passes, so its candidate extraction is unverified for this audit. The Agencies topic is linked from the current navigation menu. A representative staff article supplied a readable body, author, and publication date through sailthru metadata. Social Media and Video paths retain publisher capitalization.
 - first-party catalog reference: [publisher navigation or topic index](https://www.marketingdive.com/)
-- article verification samples: [Written article](https://www.marketingdive.com/news/how-lands-ends-holiday-pop-up-feeds-an-always-on-marketing-strategy/873792/), [Contributor article](https://www.marketingdive.com/news/where-agency-strategists-see-opportunity-as-ai-challenges-their-worth/872985/)
+- article verification samples: [Written article](https://www.marketingdive.com/news/reeses-reimagines-christmas-traditions-with-peanut-butter-tree-farm/876208/)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |
-| `brand-strategy` | Brand Strategy | [/topic/brand-strategy/](https://www.marketingdive.com/topic/brand-strategy/) | 200 listing | 25 |
+| `brand-strategy` | Brand Strategy | [/topic/brand-strategy/](https://www.marketingdive.com/topic/brand-strategy/) | 200 listing | 24 |
 | `mobile` | Mobile | [/topic/mobile-marketing/](https://www.marketingdive.com/topic/mobile-marketing/) | 200 listing | 25 |
 | `creative` | Creative | [/topic/creative/](https://www.marketingdive.com/topic/creative/) | 200 listing | 25 |
 | `social-media` | Social Media | [/topic/Social-media-marketing/](https://www.marketingdive.com/topic/Social-media-marketing/) | 200 listing | 24 |
-| `video` | Video | [/topic/Video-marketing/](https://www.marketingdive.com/topic/Video-marketing/) | 200 listing | 22 |
-| `agencies` | Agencies | [/topic/agencies/](https://www.marketingdive.com/topic/agencies/) | 200 listing | 24 |
-| `data-analytics` | Data/Analytics | [/topic/analytics/](https://www.marketingdive.com/topic/analytics/) | 200 listing | 20 |
+| `video` | Video | [/topic/Video-marketing/](https://www.marketingdive.com/topic/Video-marketing/) | 200 listing | 24 |
+| `agencies` | Agencies | [/topic/agencies/](https://www.marketingdive.com/topic/agencies/) | 403 challenge | — |
+| `data-analytics` | Data/Analytics | [/topic/analytics/](https://www.marketingdive.com/topic/analytics/) | 200 listing | 21 |
 | `influencer` | Influencer Marketing | [/topic/influencer-marketing/](https://www.marketingdive.com/topic/influencer-marketing/) | 200 listing | 24 |
 | `marketing` | Marketing | [/](https://www.marketingdive.com/) | 200 listing | 25 |
-| `ad-tech` | Ad Tech | [/topic/marketing-tech/](https://www.marketingdive.com/topic/marketing-tech/) | 200 listing | 23 |
+| `ad-tech` | Ad Tech | [/topic/marketing-tech/](https://www.marketingdive.com/topic/marketing-tech/) | 200 listing | 22 |
 | `cmo-corner` | CMO Corner | [/topic/cmo-corner/](https://www.marketingdive.com/topic/cmo-corner/) | 200 listing | 24 |
 
 
@@ -387,21 +387,21 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - bootstrap state: disabled by default
 - default selected targets: `Technology`, `Fraud`
 - catalog behavior: Static catalog using the homepage for Latest and the navigation topic destinations. Candidate extraction accepts written articles and filters sponsored cards and trendlines.
-- verification: **2026-11-09**. The navigation topic menu matches the catalog. All nine destinations produced written-article candidates. Listing and article requests intermittently returned an HTTP 403 JavaScript challenge; sequential retries succeeded for every destination. A representative article supplied a readable body, author, and publication date.
+- verification: **2026-12-04**. The navigation topic menu matches the catalog. Eight destinations produced written-article candidates. Listing requests intermittently returned an HTTP 403 JavaScript challenge; Regulations & Policy returned the challenge on every attempt across four sequential retry passes, so its candidate extraction is unverified for this audit. The Regulations & Policy topic is linked from the current navigation menu. Article requests returned the challenge on three attempts, so live article parsing is unverified for this audit; the article sample below is a written article from the Latest listing.
 - first-party catalog reference: [publisher navigation or topic index](https://www.paymentsdive.com/)
-- article verification samples: [Written article](https://www.paymentsdive.com/news/california-coinflip-crypto-atm-enforcement-fraud/874002/)
+- article verification samples: [Written article (blocked during verification)](https://www.paymentsdive.com/news/how-paypal-is-wooing-merchants/876278/)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |
 | `latest` | Latest | [/](https://www.paymentsdive.com/) | 200 listing | 31 |
 | `retail` | Retail | [/topic/retail/](https://www.paymentsdive.com/topic/retail/) | 200 listing | 25 |
-| `banking` | Banking | [/topic/banking/](https://www.paymentsdive.com/topic/banking/) | 200 listing | 24 |
+| `banking` | Banking | [/topic/banking/](https://www.paymentsdive.com/topic/banking/) | 200 listing | 21 |
 | `restaurants` | Restaurants | [/topic/restaurants/](https://www.paymentsdive.com/topic/restaurants/) | 200 listing | 25 |
-| `regulations_and_policy` | Regulations & Policy | [/topic/regulations_and_policy/](https://www.paymentsdive.com/topic/regulations_and_policy/) | 200 listing | 25 |
+| `regulations_and_policy` | Regulations & Policy | [/topic/regulations_and_policy/](https://www.paymentsdive.com/topic/regulations_and_policy/) | 403 challenge | — |
 | `risk` | Consumer Risk | [/topic/risk/](https://www.paymentsdive.com/topic/risk/) | 200 listing | 24 |
-| `technology` | Technology | [/topic/technology/](https://www.paymentsdive.com/topic/technology/) | 200 listing | 22 |
+| `technology` | Technology | [/topic/technology/](https://www.paymentsdive.com/topic/technology/) | 200 listing | 21 |
 | `b2b` | B2B | [/topic/b2b/](https://www.paymentsdive.com/topic/b2b/) | 200 listing | 24 |
-| `fraud` | Fraud | [/topic/fraud/](https://www.paymentsdive.com/topic/fraud/) | 200 listing | 23 |
+| `fraud` | Fraud | [/topic/fraud/](https://www.paymentsdive.com/topic/fraud/) | 200 listing | 22 |
 
 
 ### Tom's Hardware
@@ -410,21 +410,21 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - bootstrap state: disabled by default
 - default selected targets: `PC Components`, `CPUs`, `GPUs`
 - catalog behavior: Static hardware, software, and technology catalog using server-rendered `/news` indexes for the meganav sections and their nested entries. Candidates include written news and reviews, including legacy `/news/*.html` URLs; buying guides, deals, sponsored cards, and category indexes are excluded. Tags, premium analysis, and article category labels outside the meganav are outside the catalog.
-- verification: **2026-11-09**. All 51 /news destinations produced eligible candidates, including the meganav entries for semiconductors, GPU drivers, DRAM, DDR5, HDDs, SSDs, cooling types, individual operating systems, and Microsoft Office. Representative semiconductor and legacy iOS articles supplied readable bodies, authors, and publication dates. The iOS and ChromeOS listings contain only 2010–2017 archive articles, and some other sections contain older archive material. Many listings, including the nested meganav entries, have no h1 heading but contain relevant native written-article cards.
+- verification: **2026-12-04**. All 51 /news destinations produced eligible candidates, including the meganav entries for semiconductors, GPU drivers, DRAM, DDR5, HDDs, SSDs, cooling types, individual operating systems, and Microsoft Office. Representative GPU and legacy iOS articles supplied readable bodies, authors, and publication dates. The iOS and ChromeOS listings contain only 2010–2017 archive articles, and some other sections contain older archive material. Many listings, including the nested meganav entries, have no h1 heading but contain relevant native written-article cards. The meganav links every catalog section; its tags, best-picks pages, review hubs, and coupons are outside the catalog.
 - first-party catalog reference: [publisher navigation or topic index](https://www.tomshardware.com/)
-- article verification samples: [Written article](https://www.tomshardware.com/tech-industry/semiconductors/india-targets-creating-homegrown-gpus-within-2-years-and-plans-to-commercialize-indigenous-shakti-and-vega-risc-v-processors-sees-ai-boom-as-a-potential-repeat-of-the-y2k-opportunity-for-its-it-industry), [iOS archive](https://www.tomshardware.com/news/eff-criticizes-ios-11-wireles-settings,35626.html)
+- article verification samples: [Written article](https://www.tomshardware.com/pc-components/gpus/congressman-accuses-nvidia-trump-of-violating-constitutional-restrictions-on-gpu-export-fees-to-china-they-were-trying-to-do-something-illegal-says-gregory-meeks), [iOS archive](https://www.tomshardware.com/news/eff-criticizes-ios-11-wireles-settings,35626.html)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |
 | `pc-components` | PC Components | [/pc-components/news](https://www.tomshardware.com/pc-components/news) | 200 listing | 10 |
-| `cpus` | CPUs | [/pc-components/cpus/news](https://www.tomshardware.com/pc-components/cpus/news) | 200 listing | 10 |
+| `cpus` | CPUs | [/pc-components/cpus/news](https://www.tomshardware.com/pc-components/cpus/news) | 200 listing | 9 |
 | `gpus` | GPUs | [/pc-components/gpus/news](https://www.tomshardware.com/pc-components/gpus/news) | 200 listing | 10 |
 | `storage` | Storage | [/pc-components/storage/news](https://www.tomshardware.com/pc-components/storage/news) | 200 listing | 10 |
-| `laptops` | Laptops | [/laptops/news](https://www.tomshardware.com/laptops/news) | 200 listing | 10 |
+| `laptops` | Laptops | [/laptops/news](https://www.tomshardware.com/laptops/news) | 200 listing | 9 |
 | `desktops` | Desktops | [/desktops/news](https://www.tomshardware.com/desktops/news) | 200 listing | 10 |
 | `software` | Software | [/software/news](https://www.tomshardware.com/software/news) | 200 listing | 10 |
 | `artificial-intelligence` | Artificial Intelligence | [/tech-industry/artificial-intelligence/news](https://www.tomshardware.com/tech-industry/artificial-intelligence/news) | 200 listing | 10 |
-| `latest` | Latest | [/news](https://www.tomshardware.com/news) | 200 listing | 9 |
+| `latest` | Latest | [/news](https://www.tomshardware.com/news) | 200 listing | 7 |
 | `ram` | RAM | [/pc-components/ram/news](https://www.tomshardware.com/pc-components/ram/news) | 200 listing | 10 |
 | `cooling` | Cooling | [/pc-components/cooling/news](https://www.tomshardware.com/pc-components/cooling/news) | 200 listing | 10 |
 | `motherboards` | Motherboards | [/pc-components/motherboards/news](https://www.tomshardware.com/pc-components/motherboards/news) | 200 listing | 10 |
@@ -445,7 +445,7 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 | `browsers` | Web Browsers | [/software/browsers/news](https://www.tomshardware.com/software/browsers/news) | 200 listing | 10 |
 | `routers` | Routers | [/networking/routers/news](https://www.tomshardware.com/networking/routers/news) | 200 listing | 10 |
 | `pc-building` | PC Building | [/desktops/pc-building/news](https://www.tomshardware.com/desktops/pc-building/news) | 200 listing | 10 |
-| `gaming-laptops` | Gaming Laptops | [/laptops/gaming-laptops/news](https://www.tomshardware.com/laptops/gaming-laptops/news) | 200 listing | 10 |
+| `gaming-laptops` | Gaming Laptops | [/laptops/gaming-laptops/news](https://www.tomshardware.com/laptops/gaming-laptops/news) | 200 listing | 9 |
 | `ultrabooks` | Ultrabooks | [/laptops/ultrabooks-ultraportables/news](https://www.tomshardware.com/laptops/ultrabooks-ultraportables/news) | 200 listing | 10 |
 | `gaming-pcs` | Gaming PCs | [/desktops/gaming-pcs/news](https://www.tomshardware.com/desktops/gaming-pcs/news) | 200 listing | 10 |
 | `gaming-monitors` | Gaming Monitors | [/monitors/gaming-monitors/news](https://www.tomshardware.com/monitors/gaming-monitors/news) | 200 listing | 10 |
@@ -475,9 +475,9 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - bootstrap state: disabled by default
 - default selected targets: `Grid Edge`, `Solar`
 - catalog behavior: Static catalog covering the published View All Topics index through `/articles/<topic>` destinations and the header’s U.S. regions menu through `/regions/<region>` destinations. Region labels carry the U.S. prefix from the menu group. The Sponsored topic is excluded.
-- verification: **2026-11-09**. All 61 topic-index destinations and all four region destinations produced candidates; representative topic and region articles supplied readable bodies, authors, and publication dates. The sponsored topic is outside the editorial catalog.
+- verification: **2026-12-04**. All 61 topic-index destinations and all four region destinations produced candidates; representative topic and region articles supplied readable bodies, authors, and publication dates. The sponsored topic is outside the editorial catalog.
 - first-party catalog references: [topic index](https://www.canarymedia.com/articles/categories), [U.S. regions](https://www.canarymedia.com/regions/northeast)
-- article verification samples: [Written article](https://www.canarymedia.com/articles/transmission/pjm-desperately-needs-grid-batteries-is-it-finally-about-to-act), [Region](https://www.canarymedia.com/articles/carbon-capture/michigan-utility-gas-plants)
+- article verification samples: [Written article](https://www.canarymedia.com/articles/transmission/ai-tools-clean-power-grid), [Region](https://www.canarymedia.com/articles/heat-pumps/washington-will-push-homeowners-to-install-heat-pumps-when-acs-break)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |
@@ -491,7 +491,7 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 | `affordability` | Affordability | [/articles/affordability](https://www.canarymedia.com/articles/affordability) | 200 listing | 11 |
 | `air-travel` | Air travel | [/articles/air-travel](https://www.canarymedia.com/articles/air-travel) | 200 listing | 11 |
 | `balcony-solar` | Balcony solar | [/articles/balcony-solar](https://www.canarymedia.com/articles/balcony-solar) | 200 listing | 11 |
-| `canary-media` | Canary Media | [/articles/canary-media](https://www.canarymedia.com/articles/canary-media) | 200 listing | 8 |
+| `canary-media` | Canary Media | [/articles/canary-media](https://www.canarymedia.com/articles/canary-media) | 200 listing | 7 |
 | `carbon-capture` | Carbon capture | [/articles/carbon-capture](https://www.canarymedia.com/articles/carbon-capture) | 200 listing | 11 |
 | `carbon-removal` | Carbon removal | [/articles/carbon-removal](https://www.canarymedia.com/articles/carbon-removal) | 200 listing | 11 |
 | `carbon-free-buildings` | Carbon-free buildings | [/articles/carbon-free-buildings](https://www.canarymedia.com/articles/carbon-free-buildings) | 200 listing | 11 |
@@ -501,7 +501,7 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 | `clean-energy-manufacturing` | Clean energy manufacturing | [/articles/clean-energy-manufacturing](https://www.canarymedia.com/articles/clean-energy-manufacturing) | 200 listing | 11 |
 | `clean-energy-supply-chain` | Clean energy supply chain | [/articles/clean-energy-supply-chain](https://www.canarymedia.com/articles/clean-energy-supply-chain) | 200 listing | 11 |
 | `clean-fleets` | Clean fleets | [/articles/clean-fleets](https://www.canarymedia.com/articles/clean-fleets) | 200 listing | 11 |
-| `clean-industry` | Clean industry | [/articles/clean-industry](https://www.canarymedia.com/articles/clean-industry) | 200 listing | 11 |
+| `clean-industry` | Clean industry | [/articles/clean-industry](https://www.canarymedia.com/articles/clean-industry) | 200 listing | 10 |
 | `climate-crisis` | Climate crisis | [/articles/climate-crisis](https://www.canarymedia.com/articles/climate-crisis) | 200 listing | 11 |
 | `climate-justice` | Climate justice | [/articles/climate-justice](https://www.canarymedia.com/articles/climate-justice) | 200 listing | 11 |
 | `climatetech-finance` | Climatetech finance | [/articles/climatetech-finance](https://www.canarymedia.com/articles/climatetech-finance) | 200 listing | 11 |
@@ -535,7 +535,7 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 | `ocean-energy` | Ocean energy | [/articles/ocean-energy](https://www.canarymedia.com/articles/ocean-energy) | 200 listing | 4 |
 | `offshore-wind` | Offshore wind | [/articles/offshore-wind](https://www.canarymedia.com/articles/offshore-wind) | 200 listing | 11 |
 | `policy-regulation` | Policy & regulation | [/articles/policy-regulation](https://www.canarymedia.com/articles/policy-regulation) | 200 listing | 11 |
-| `politics` | Politics | [/articles/politics](https://www.canarymedia.com/articles/politics) | 200 listing | 10 |
+| `politics` | Politics | [/articles/politics](https://www.canarymedia.com/articles/politics) | 200 listing | 11 |
 | `public-transit` | Public transit | [/articles/public-transit](https://www.canarymedia.com/articles/public-transit) | 200 listing | 11 |
 | `recycling-renewables` | Recycling renewables | [/articles/recycling-renewables](https://www.canarymedia.com/articles/recycling-renewables) | 200 listing | 11 |
 | `transmission` | Transmission | [/articles/transmission](https://www.canarymedia.com/articles/transmission) | 200 listing | 11 |
@@ -554,24 +554,24 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - bootstrap state: disabled by default
 - default selected targets: `Cybersecurity & Tech`, `Surveillance & Privacy`
 - catalog behavior: Static catalog covering all twelve Topics navigation entries. Listing extraction accepts written article titles and excludes podcast and multimedia entries.
-- verification: **2026-11-09**. The Topics navigation lists all twelve catalog topics. All twelve destinations returned HTTP 200 and produced written-article candidates; Lawfare Daily, Lawfare Live, and other podcast entries are excluded. Some requests, including the homepage, intermittently returned an HTTP 403 challenge page; retries succeeded for every topic. The Surveillance & Privacy page heading reads States & Localities; its page title and listed articles identify the Surveillance & Privacy topic. A representative article supplied a readable body, author, and publication date.
+- verification: **2026-12-04**. The Topics navigation lists all twelve catalog topics. Nine destinations returned HTTP 200 and produced written-article candidates; Lawfare Daily, Lawfare Live, and other podcast entries are excluded. Requests intermittently returned an HTTP 403 Cloudflare challenge page; Intelligence, Criminal Justice & Rule of Law, and States & Localities returned the challenge on every attempt across at least three sequential retry passes, so their candidate extraction is unverified for this audit. The Surveillance & Privacy page heading reads States & Localities; its page title and listed articles identify the Surveillance & Privacy topic. A representative co-authored article supplied a readable body, all author names, and a publication date.
 - first-party catalog references: [publisher homepage](https://www.lawfaremedia.org/), [Topics navigation](https://www.lawfaremedia.org/topics/cybersecurity-tech)
-- article verification samples: [Written article](https://www.lawfaremedia.org/article/the-ritual-bitcoin-sacrifices-will-continue-until-security-improves)
+- article verification samples: [Written article](https://www.lawfaremedia.org/article/inside-the-black-market-for-america-s-artificial-intelligence)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |
 | `cybersecurity-tech` | Cybersecurity & Tech | [/topics/cybersecurity-tech](https://www.lawfaremedia.org/topics/cybersecurity-tech) | 200 listing | 9 |
 | `surveillance-privacy` | Surveillance & Privacy | [/topics/surveillance-privacy](https://www.lawfaremedia.org/topics/surveillance-privacy) | 200 listing | 12 |
-| `intelligence` | Intelligence | [/topics/intelligence](https://www.lawfaremedia.org/topics/intelligence) | 200 listing | 7 |
+| `intelligence` | Intelligence | [/topics/intelligence](https://www.lawfaremedia.org/topics/intelligence) | 403 challenge | — |
 | `foreign-relations-international-law` | Foreign Relations & International Law | [/topics/foreign-relations-international-law](https://www.lawfaremedia.org/topics/foreign-relations-international-law) | 200 listing | 9 |
-| `armed-conflict` | Armed Conflict | [/topics/armed-conflict](https://www.lawfaremedia.org/topics/armed-conflict) | 200 listing | 5 |
+| `armed-conflict` | Armed Conflict | [/topics/armed-conflict](https://www.lawfaremedia.org/topics/armed-conflict) | 200 listing | 6 |
 | `congress` | Congress | [/topics/congress](https://www.lawfaremedia.org/topics/congress) | 200 listing | 10 |
-| `courts-litigation` | Courts & Litigation | [/topics/courts-litigation](https://www.lawfaremedia.org/topics/courts-litigation) | 200 listing | 5 |
-| `criminal-justice-rule-of-law` | Criminal Justice & Rule of Law | [/topics/criminal-justice-rule-of-law](https://www.lawfaremedia.org/topics/criminal-justice-rule-of-law) | 200 listing | 11 |
-| `democracy-elections` | Democracy & Elections | [/topics/democracy-elections](https://www.lawfaremedia.org/topics/democracy-elections) | 200 listing | 3 |
-| `executive-branch` | Executive Branch | [/topics/executive-branch](https://www.lawfaremedia.org/topics/executive-branch) | 200 listing | 4 |
-| `states-localities` | States & Localities | [/topics/states-localities](https://www.lawfaremedia.org/topics/states-localities) | 200 listing | 7 |
-| `terrorism-extremism` | Terrorism & Extremism | [/topics/terrorism-extremism](https://www.lawfaremedia.org/topics/terrorism-extremism) | 200 listing | 9 |
+| `courts-litigation` | Courts & Litigation | [/topics/courts-litigation](https://www.lawfaremedia.org/topics/courts-litigation) | 200 listing | 6 |
+| `criminal-justice-rule-of-law` | Criminal Justice & Rule of Law | [/topics/criminal-justice-rule-of-law](https://www.lawfaremedia.org/topics/criminal-justice-rule-of-law) | 403 challenge | — |
+| `democracy-elections` | Democracy & Elections | [/topics/democracy-elections](https://www.lawfaremedia.org/topics/democracy-elections) | 200 listing | 2 |
+| `executive-branch` | Executive Branch | [/topics/executive-branch](https://www.lawfaremedia.org/topics/executive-branch) | 200 listing | 5 |
+| `states-localities` | States & Localities | [/topics/states-localities](https://www.lawfaremedia.org/topics/states-localities) | 403 challenge | — |
+| `terrorism-extremism` | Terrorism & Extremism | [/topics/terrorism-extremism](https://www.lawfaremedia.org/topics/terrorism-extremism) | 200 listing | 10 |
 
 
 ### InfoQ
@@ -580,9 +580,9 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - bootstrap state: disabled by default
 - default selected targets: `Software Architecture`, `Cloud Architecture`
 - catalog behavior: Static catalog covering the technical navigation topics and Cloud Architecture. Candidate extraction is restricted to each page’s News and Articles modules, excluding podcasts, presentations, and guides.
-- verification: **2026-11-09**. All 46 destinations produced written-article candidates; a representative article supplied a readable body, author, and publication date. Case Studies, Patterns, and Security use the canonical /case_study/, /designpattern/, and /security/ destinations.
+- verification: **2026-12-04**. All 46 destinations produced written-article candidates; a representative news article supplied a readable body, author, and publication date. The header links Case Studies, Patterns, and Security through capitalized paths; the catalog uses the canonical /case_study/, /designpattern/, and /security/ destinations.
 - first-party catalog reference: [publisher navigation or topic index](https://www.infoq.com/)
-- article verification samples: [Written article](https://www.infoq.com/articles/identity-as-architecture/)
+- article verification samples: [Written article](https://www.infoq.com/news/2026/12/uber-generalized-ads-marketplace/)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |
@@ -640,7 +640,7 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - bootstrap state: disabled by default
 - default selected targets: `Strategy`, `Technology`
 - catalog behavior: Static catalog covering the editorial Topics menu. Candidate discovery uses the first-party search endpoint and each target’s search tag. Economics uses the research-center hub. Article parsing supports insights articles and readable research-center hubs.
-- verification: **2026-11-09**. All six destination pages returned HTTP 200. The search endpoint returned HTTP 403 for each target’s discovery request, so candidate discovery remains unverified. A representative Tech Trends article supplied a readable body, author, and publication date. The header Topics menu links Economics through /us/en/insights/topics/economy.html, which redirects to the research-center hub used by the catalog. The menu also links an Industries directory of industry research hubs; it has no single topic search tag and is outside the topic catalog. Leadership appears in suggested topics and is outside the editorial Topics menu.
+- verification: **2026-12-04**. All six destination pages returned HTTP 200. The search endpoint returned HTTP 403 for each target’s discovery request, so candidate discovery remains unverified. A representative Tech Trends article supplied a readable body, author, and publication date. The header Topics menu links Economics through /us/en/insights/topics/economy.html, which redirects to the research-center hub used by the catalog. The menu also links an Industries directory of industry research hubs; it has no single topic search tag and is outside the topic catalog. Leadership, Innovation, and Finance & Tax appear in suggested and trending topics and are outside the editorial Topics menu.
 - first-party catalog reference: [publisher navigation or topic index](https://www.deloitte.com/us/en/insights.html)
 - article verification samples: [Technology](https://www.deloitte.com/us/en/insights/topics/technology-management/tech-trends.html)
 
@@ -660,28 +660,28 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - bootstrap state: disabled by default
 - default selected targets: `Leadership`, `Strategy`
 - catalog behavior: Static catalog covering the featured subjects on the Topics index. Candidate extraction reads Digital Article records from server-rendered Next.js result state and supports stream-item cards. Magazine articles, podcasts, store items, and external URLs are excluded. The exhaustive alphabetical subject, industry, and geography directories are outside this catalog.
-- verification: **2026-11-09**. All 17 destinations produced digital-article candidates; a representative article supplied a readable body, author, and publication date. The catalog covers the 15 Most Popular subjects on the Topics index and the header’s Gender and Work-life Balance topics. The header links /topic/subject/work-life-balance, which redirects to the canonical /topic/subject/work_life-balance destination with the stable key work-life-balance. The navigation label Managing Teams links to Managing People; the catalog uses the topic-page label.
+- verification: **2026-12-04**. All 17 destinations produced digital-article candidates; a representative article supplied a readable body, author, and publication date. The catalog covers the 15 Most Popular subjects on the Topics index and the header’s Gender and Work-life Balance topics. The header links /topic/subject/work-life-balance, which redirects to the canonical /topic/subject/work_life-balance destination with the stable key work-life-balance. The navigation label Managing Teams links to Managing People; the catalog uses the topic-page label.
 - first-party catalog reference: [publisher navigation or topic index](https://hbr.org/topics)
-- article verification samples: [Written article](https://hbr.org/2026/11/do-people-want-ceos-to-shut-up)
+- article verification samples: [Written article](https://hbr.org/2026/12/board-reviews-should-look-beyond-the-boardroom)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |
-| `leadership` | Leadership | [/topic/subject/leadership](https://hbr.org/topic/subject/leadership) | 200 listing | 3 |
+| `leadership` | Leadership | [/topic/subject/leadership](https://hbr.org/topic/subject/leadership) | 200 listing | 8 |
 | `strategy` | Strategy | [/topic/subject/strategy](https://hbr.org/topic/subject/strategy) | 200 listing | 4 |
-| `innovation` | Innovation | [/topic/subject/innovation](https://hbr.org/topic/subject/innovation) | 200 listing | 5 |
-| `managing-people` | Managing People | [/topic/subject/managing-people](https://hbr.org/topic/subject/managing-people) | 200 listing | 7 |
-| `managing-yourself` | Managing Yourself | [/topic/subject/managing-yourself](https://hbr.org/topic/subject/managing-yourself) | 200 listing | 2 |
-| `gender` | Gender | [/topic/subject/gender](https://hbr.org/topic/subject/gender) | 200 listing | 3 |
-| `work-life-balance` | Work-life Balance | [/topic/subject/work_life-balance](https://hbr.org/topic/subject/work_life-balance) | 200 listing | 1 |
-| `technology-and-analytics` | Technology and Analytics | [/topic/subject/technology-and-analytics](https://hbr.org/topic/subject/technology-and-analytics) | 200 listing | 9 |
+| `innovation` | Innovation | [/topic/subject/innovation](https://hbr.org/topic/subject/innovation) | 200 listing | 4 |
+| `managing-people` | Managing People | [/topic/subject/managing-people](https://hbr.org/topic/subject/managing-people) | 200 listing | 6 |
+| `managing-yourself` | Managing Yourself | [/topic/subject/managing-yourself](https://hbr.org/topic/subject/managing-yourself) | 200 listing | 5 |
+| `gender` | Gender | [/topic/subject/gender](https://hbr.org/topic/subject/gender) | 200 listing | 2 |
+| `work-life-balance` | Work-life Balance | [/topic/subject/work_life-balance](https://hbr.org/topic/subject/work_life-balance) | 200 listing | 2 |
+| `technology-and-analytics` | Technology and Analytics | [/topic/subject/technology-and-analytics](https://hbr.org/topic/subject/technology-and-analytics) | 200 listing | 5 |
 | `organizational-culture` | Organizational Culture | [/topic/subject/organizational-culture](https://hbr.org/topic/subject/organizational-culture) | 200 listing | 3 |
 | `marketing` | Marketing | [/topic/subject/marketing](https://hbr.org/topic/subject/marketing) | 200 listing | 4 |
 | `business-communication` | Business Communication | [/topic/subject/business-communication](https://hbr.org/topic/subject/business-communication) | 200 listing | 4 |
 | `economics` | Economics | [/topic/subject/economics](https://hbr.org/topic/subject/economics) | 200 listing | 4 |
-| `decision-making-and-problem-solving` | Decision Making and Problem Solving | [/topic/subject/decision-making-and-problem-solving](https://hbr.org/topic/subject/decision-making-and-problem-solving) | 200 listing | 1 |
-| `competitive-strategy` | Competitive Strategy | [/topic/subject/competitive-strategy](https://hbr.org/topic/subject/competitive-strategy) | 200 listing | 5 |
+| `decision-making-and-problem-solving` | Decision Making and Problem Solving | [/topic/subject/decision-making-and-problem-solving](https://hbr.org/topic/subject/decision-making-and-problem-solving) | 200 listing | 2 |
+| `competitive-strategy` | Competitive Strategy | [/topic/subject/competitive-strategy](https://hbr.org/topic/subject/competitive-strategy) | 200 listing | 6 |
 | `customer-experience` | Customer Experience | [/topic/subject/customer-experience](https://hbr.org/topic/subject/customer-experience) | 200 listing | 4 |
-| `international-business` | International Business | [/topic/subject/international-business](https://hbr.org/topic/subject/international-business) | 200 listing | 3 |
+| `international-business` | International Business | [/topic/subject/international-business](https://hbr.org/topic/subject/international-business) | 200 listing | 2 |
 | `career-planning` | Career Planning | [/topic/subject/career-planning](https://hbr.org/topic/subject/career-planning) | 200 listing | 6 |
 
 
@@ -691,9 +691,9 @@ For an on-demand live audit and code update, use the repository skill [`$update-
 - bootstrap state: disabled by default
 - default selected targets: `Health & Medicine`, `Computers & Math`
 - catalog behavior: Static catalog covering the primary science sections, Latest, and Top Science News. Candidate extraction is scoped to the category-page headline modules, and article URLs are restricted to internal `/releases/*` pages. Deeper subtopic directories are outside this catalog.
-- verification: **2026-11-09**. All 15 destinations produced native release candidates, including Latest and Top Science News. A representative release supplied a readable body, institutional source, and date. Strange & Offbeat identifies the /news/strange_offbeat/ section. Deeper science subtopics and the Top Health, Top Physical/Tech, Top Environment, and Top Society variants are outside this catalog.
+- verification: **2026-12-04**. All 15 destinations produced native release candidates, including Latest and Top Science News. A representative release supplied a readable body, institutional source, and date. Strange & Offbeat identifies the /news/strange_offbeat/ section. Deeper science subtopics and the Top Health, Top Physical/Tech, Top Environment, and Top Society variants are outside this catalog.
 - first-party catalog reference: [publisher navigation or topic index](https://www.sciencedaily.com/)
-- article verification samples: [Written article](https://www.sciencedaily.com/releases/2026/11/261106174543.htm)
+- article verification samples: [Written article](https://www.sciencedaily.com/releases/2026/12/261202040430.htm)
 
 | Key | Target | Destination | HTTP/content | Candidates |
 | --- | --- | --- | --- | --- |

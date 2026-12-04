@@ -21,8 +21,15 @@ _REMOVABLE_TAGS = {
     "style",
     "svg",
 }
+_CARD_SELECTORS = (
+    ".spotlight article.spotlight__item",
+    ".post-feed article.post-card",
+)
+_CARD_LINK_SELECTOR = "a.post-card__link[href], a.spotlight__title-link[href]"
+_CARD_LABEL_SELECTOR = ".post-card__tag, .spotlight__label"
 _WRAPPER_SKIP_CLASS_TOKENS = {
     "sponsored",
+    "tag-sponsored",
 }
 _BODY_SKIP_CLASS_TOKENS = {
     "author",
@@ -97,16 +104,18 @@ def parse_article_html(html: str, candidate: SectionCandidate) -> ArticleContent
 
 
 def _card_wrappers(soup: BeautifulSoup) -> list[Tag]:
-    feed = soup.select_one(".gh-feed")
-    if isinstance(feed, Tag):
-        return [node for node in feed.select("article.gh-card") if isinstance(node, Tag)]
-    return [node for node in soup.select("article.gh-card") if isinstance(node, Tag)]
+    main = soup.select_one("main")
+    scope = main if isinstance(main, Tag) else soup
+    wrappers: list[Tag] = []
+    for selector in _CARD_SELECTORS:
+        wrappers.extend(node for node in scope.select(selector) if isinstance(node, Tag))
+    return wrappers
 
 
 def _article_url_from_wrapper(wrapper: Tag, category: str) -> str | None:
     if _should_skip_wrapper(wrapper, category):
         return None
-    link = wrapper.select_one("a.gh-card-link[href]")
+    link = wrapper.select_one(_CARD_LINK_SELECTOR)
     if not isinstance(link, Tag):
         return None
     href = str(link.get("href", "")).strip()
@@ -121,7 +130,7 @@ def _article_url_from_wrapper(wrapper: Tag, category: str) -> str | None:
 def _should_skip_wrapper(wrapper: Tag, category: str) -> bool:
     if _class_tokens(wrapper) & _WRAPPER_SKIP_CLASS_TOKENS:
         return True
-    tag_label = wrapper.select_one(".gh-card-tag")
+    tag_label = wrapper.select_one(_CARD_LABEL_SELECTOR)
     if isinstance(tag_label, Tag):
         lowered_label = tag_label.get_text(" ", strip=True).casefold()
         if lowered_label == "sponsored":
@@ -149,16 +158,16 @@ def _title_text(soup: BeautifulSoup) -> str | None:
 
 
 def _author_text(soup: BeautifulSoup) -> str | None:
-    for selector in (
-        ".gh-article-author-name a[href]",
-        ".gh-article-author-name",
-        'a[href*="/author/"]',
-    ):
-        node = soup.select_one(selector)
-        if isinstance(node, Tag):
-            text = node.get_text(" ", strip=True)
-            if text:
-                return text
+    names = [
+        node.get_text(" ", strip=True)
+        for node in soup.select(".post-info__authors .post-info__author")
+        if isinstance(node, Tag)
+    ]
+    names = [name for name in names if name]
+    if names:
+        return ", ".join(dict.fromkeys(names))
+    if (_meta_content(soup, "name", "twitter:label1") or "").casefold() == "written by":
+        return _meta_content(soup, "name", "twitter:data1")
     return None
 
 
