@@ -511,3 +511,61 @@ def test_ui_hidden_all_row_does_not_break_return_to_provider_home(app_config, tm
             assert app._provider_home.selected_scope_id == "bbc"
 
     asyncio.run(runner())
+
+
+@pytest.mark.provider_home
+def test_ui_provider_home_cursor_moves_do_not_query_articles(app_config, tmp_path) -> None:
+    app = NewsReaderApp(app_config, tmp_path / "newsr.sqlite3")
+    disable_startup_refresh(app)
+    app.storage.set_provider_enabled("techcrunch", True)
+    seed_provider_article(app, provider_id="bbc", provider_article_id="bbc-1", title="BBC 1", body="BBC body 1", minute=0)
+    seed_provider_article(app, provider_id="techcrunch", provider_article_id="tc-1", title="TC 1", body="TC 1", minute=1)
+
+    async def runner() -> None:
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            table = provider_home_table(app)
+            statements: list[str] = []
+            app.storage.connection.set_trace_callback(statements.append)
+            try:
+                for key in ("down", "down", "up", "end", "home", "pagedown", "pageup"):
+                    await pilot.press(key)
+                    await pilot.pause()
+            finally:
+                app.storage.connection.set_trace_callback(None)
+
+            assert table.cursor_row == provider_home_row_index(app, "[ALL]")
+            assert [sql for sql in statements if "articles" in sql or "reader_state" in sql] == []
+
+    asyncio.run(runner())
+
+
+@pytest.mark.provider_home
+def test_ui_provider_home_cursor_follows_rows_added_by_a_table_refresh(app_config, tmp_path) -> None:
+    app = NewsReaderApp(app_config, tmp_path / "newsr.sqlite3")
+    disable_startup_refresh(app)
+
+    async def runner() -> None:
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            table = provider_home_table(app)
+            table.move_cursor(row=provider_home_row_index(app, "BBC News"), column=0, animate=False)
+            await pilot.pause()
+
+            app.storage.create_topic_provider(display_name="Rust", topic_query="Rust", update_schedule=None)
+            app._provider_home.refresh_rows()
+            await pilot.pause()
+            topics_header_row = provider_home_row_index(app, "BBC News") + 1
+            assert_framed_provider_home_header(provider_home_rows(app)[topics_header_row][0], "Topics")
+
+            await pilot.press("down")
+            await pilot.pause()
+            assert table.cursor_row == provider_home_row_index(app, "Rust")
+            assert app._provider_home.selected_scope_id.startswith("topic:")
+
+            await pilot.press("up")
+            await pilot.pause()
+            assert table.cursor_row == provider_home_row_index(app, "BBC News")
+            assert app._provider_home.selected_scope_id == "bbc"
+
+    asyncio.run(runner())

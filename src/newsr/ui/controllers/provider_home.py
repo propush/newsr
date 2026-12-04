@@ -26,6 +26,8 @@ class ProviderHomeController:
         self._active_scope_id = ALL_PROVIDERS_SCOPE_ID
         self._selected_scope_id = ALL_PROVIDERS_SCOPE_ID
         self._last_highlighted_row = 0
+        # The rows shown in the table; cursor handlers read them so moving the cursor queries nothing.
+        self._home_rows: list[ProviderHomeRow] = []
 
     @property
     def is_open(self) -> bool:
@@ -154,7 +156,7 @@ class ProviderHomeController:
             table = self._app.query_one("#provider-home-table", DataTable)
         except NoMatches:
             return None
-        row = self._row_at(self.rows(), table.cursor_row)
+        row = self._row_at(self._home_rows, table.cursor_row)
         if row is None:
             return None
         return row.scope_id, self._unread_articles(row.scope_id, self._app._articles_for_scope(row.scope_id))
@@ -221,8 +223,7 @@ class ProviderHomeController:
             table = self._app.query_one("#provider-home-table", DataTable)
         except NoMatches:
             return
-        home_rows = self.rows()
-        row = self._row_at(home_rows, table.cursor_row)
+        row = self._row_at(self._home_rows, table.cursor_row)
         if row is None:
             return
         self.open_scope(row.scope_id)
@@ -232,6 +233,7 @@ class ProviderHomeController:
             return
         table = self._app.query_one("#provider-home-table", DataTable)
         home_rows = self.rows()
+        self._home_rows = home_rows
         previous_scope_id = self._selected_scope_id
         table.clear(columns=True)
         provider_width = self._provider_width(table)
@@ -271,8 +273,7 @@ class ProviderHomeController:
     def handle_row_selected(self, event: DataTable.RowSelected) -> None:
         if event.data_table.id != "provider-home-table":
             return
-        home_rows = self.rows()
-        row = self._row_at(home_rows, event.cursor_row)
+        row = self._row_at(self._home_rows, event.cursor_row)
         if row is None:
             return
         self.open_scope(row.scope_id)
@@ -280,7 +281,7 @@ class ProviderHomeController:
     def handle_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
         if event.data_table.id != "provider-home-table":
             return
-        home_rows = self.rows()
+        home_rows = self._home_rows
         if event.cursor_row < 0 or event.cursor_row >= len(home_rows):
             return
         row = home_rows[event.cursor_row]
@@ -360,7 +361,7 @@ class ProviderHomeController:
             return
         if delta == 0:
             return
-        home_rows = self.rows()
+        home_rows = self._home_rows
         current = table.cursor_row
         step = 1 if delta > 0 else -1
         for _ in range(abs(delta)):
@@ -388,7 +389,7 @@ class ProviderHomeController:
         if rows_to_scroll <= 0:
             return
         target_row = row_index + rows_to_scroll - 1 if step > 0 else row_index - rows_to_scroll + 1
-        selectable_row = self._page_selectable_row(self.rows(), target_row, step=1 if step > 0 else -1)
+        selectable_row = self._page_selectable_row(self._home_rows, target_row, step=1 if step > 0 else -1)
         if selectable_row is None or selectable_row == table.cursor_row:
             return
         if step > 0:
@@ -402,7 +403,7 @@ class ProviderHomeController:
             table = self._app.query_one("#provider-home-table", DataTable)
         except NoMatches:
             return
-        target_row = self._boundary_selectable_row(self.rows(), first=first)
+        target_row = self._boundary_selectable_row(self._home_rows, first=first)
         if target_row is None or target_row == table.cursor_row:
             return
         table.move_cursor(row=target_row, column=0, animate=False, scroll=True)
@@ -483,7 +484,7 @@ class ProviderHomeController:
         return self._adjacent_selectable_row(rows, 0, step=1)
 
     def _restore_cursor_for_scope(self, table: DataTable, scope_id: str) -> None:
-        row_index = self._selected_row_index(self.rows(), scope_id)
+        row_index = self._selected_row_index(self._home_rows, scope_id)
         if row_index is None:
             return
         self._last_highlighted_row = row_index
