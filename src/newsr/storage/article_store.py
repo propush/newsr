@@ -2,11 +2,20 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 
 from ..domain import normalize_article_categories
-from ..domain.articles import ArticleContent, ArticleRecord
+from ..domain.articles import ArticleContent, ArticleRecord, ArticleRef
 from .connection import StorageConnection
+
+_ARTICLE_COLUMNS = """
+    article_id, provider_id, provider_article_id, url, category, title, translated_title, author,
+    published_at, source_body, translated_body, summary, more_info, translation_status,
+    summary_status, created_at, assigned_categories_json
+"""
+# Rows fetched per query when loading articles by id, so no single read holds the interpreter for long.
+_ID_BATCH_SIZE = 50
 
 
 class ArticleStore:
@@ -263,31 +272,51 @@ class ArticleStore:
     def list_articles(self) -> list[ArticleRecord]:
         with self._db._lock:
             rows = self._db.connection.execute(
-                """
-                SELECT article_id, provider_id, provider_article_id, url, category, title, translated_title, author,
-                       published_at, source_body, translated_body, summary, more_info, translation_status,
-                       summary_status, created_at, assigned_categories_json
-                FROM articles
-                ORDER BY rowid ASC
-                """
+                f"SELECT {_ARTICLE_COLUMNS} FROM articles ORDER BY rowid ASC"
             ).fetchall()
         return [self._article_from_row(row) for row in rows]
+
+    def list_translated_article_refs(self, provider_id: str | None = None) -> list[ArticleRef]:
+        """References to articles whose translation is complete, in reader order, without reading their text."""
+        query = """
+            SELECT article_id, provider_id, updated_at
+            FROM articles
+            WHERE translation_status = 'done' AND translated_body IS NOT NULL
+        """
+        parameters: tuple[str, ...] = ()
+        if provider_id is not None:
+            query += " AND provider_id = ?"
+            parameters = (provider_id,)
+        with self._db._lock:
+            rows = self._db.connection.execute(f"{query} ORDER BY rowid ASC", parameters).fetchall()
+        return [
+            ArticleRef(article_id=row["article_id"], provider_id=row["provider_id"], updated_at=row["updated_at"])
+            for row in rows
+        ]
 
     def get_article(self, article_id: str) -> ArticleRecord | None:
         with self._db._lock:
             row = self._db.connection.execute(
-                """
-                SELECT article_id, provider_id, provider_article_id, url, category, title, translated_title, author,
-                       published_at, source_body, translated_body, summary, more_info, translation_status,
-                       summary_status, created_at, assigned_categories_json
-                FROM articles
-                WHERE article_id = ?
-                """,
+                f"SELECT {_ARTICLE_COLUMNS} FROM articles WHERE article_id = ?",
                 (article_id,),
             ).fetchone()
         if row is None:
             return None
         return self._article_from_row(row)
+
+    def get_articles(self, article_ids: Sequence[str]) -> list[ArticleRecord]:
+        """Load the given articles in small batches; ids without a stored article are skipped."""
+        records: list[ArticleRecord] = []
+        for start in range(0, len(article_ids), _ID_BATCH_SIZE):
+            batch = list(article_ids[start : start + _ID_BATCH_SIZE])
+            placeholders = ", ".join("?" for _ in batch)
+            with self._db._lock:
+                rows = self._db.connection.execute(
+                    f"SELECT {_ARTICLE_COLUMNS} FROM articles WHERE article_id IN ({placeholders})",
+                    batch,
+                ).fetchall()
+            records.extend(self._article_from_row(row) for row in rows)
+        return records
 
     def _insert_known_article_id(self, article_id: str, first_seen_at: str) -> None:
         self._db.connection.execute(

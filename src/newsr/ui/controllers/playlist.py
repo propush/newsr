@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from textual.app import ScreenStackError
 from textual.timer import Timer
 
-from ...domain import ArticleRecord, PlaylistItem, ViewMode
+from ...domain import ArticleRecord, ArticleRef, PlaylistItem, ViewMode
 from ...providers.tts import TTSEngine, build_tts_engine
 from ...providers.tts.base import LOGGER, PreparingTTSEngine, configure_tts_logger
 from ...tts import (
@@ -472,15 +472,19 @@ class PlaylistController:
         if preparer is None:
             preparer = self._preparer = SpeechPreparer(engine, on_change=self._preparation_changed)
         provider_names = provider_display_names(self._app.storage)
-        scopes: dict[str, list[ArticleRecord]] = {}
+        navigation = self._app._navigation
+        refs_by_scope = navigation.article_refs_by_scope({item.scope_id for item in items})
+        located: list[tuple[int, list[ArticleRef]]] = []
         for item in items:
-            if item.scope_id not in scopes:
-                scopes[item.scope_id] = self._app._articles_for_scope(item.scope_id)
-            scope_articles = scopes[item.scope_id]
-            position = _position(scope_articles, item.article_id)
-            if position is None:
+            scope_refs = refs_by_scope[item.scope_id]
+            position = _position(scope_refs, item.article_id)
+            if position is not None:
+                located.append((position, scope_refs))
+        records = navigation.article_records([scope_refs[position] for position, scope_refs in located])
+        for position, scope_refs in located:
+            article = records.get(scope_refs[position].article_id)
+            if article is None:
                 continue
-            article = scope_articles[position]
             preparer.submit(
                 article.article_id,
                 preparation_texts(
@@ -488,7 +492,7 @@ class PlaylistController:
                     self._app.config,
                     article,
                     position=position,
-                    total=len(scope_articles),
+                    total=len(scope_refs),
                     provider_name=provider_names.get(article.provider_id, article.provider_id),
                     max_chars=engine.max_chars,
                 ),
@@ -588,14 +592,16 @@ class PlaylistController:
             close_if_idle()
 
     def _plan(self, item: PlaylistItem, *, mark_read: bool) -> PlannedItem | None:
-        scope_articles = self._app._articles_for_scope(item.scope_id)
-        position = _position(scope_articles, item.article_id)
+        scope_refs = self._app._article_refs_for_scope(item.scope_id)
+        position = _position(scope_refs, item.article_id)
         if position is None:
             return None
-        article = scope_articles[position]
+        article = self._app._navigation.article_records([scope_refs[position]]).get(item.article_id)
+        if article is None:
+            return None
         mode = self._view_mode(item.scope_id)
         if mark_read and item.mark_read:
-            self._mark_read(item, scope_articles, position)
+            self._mark_read(item, scope_refs, position)
         provider_name = provider_display_names(self._app.storage).get(article.provider_id, article.provider_id)
         segments = article_segments(
             self._app.ui,
@@ -603,7 +609,7 @@ class PlaylistController:
             article,
             mode=mode,
             position=position,
-            total=len(scope_articles),
+            total=len(scope_refs),
             provider_name=provider_name,
             max_chars=self._engine_instance().max_chars,
         )
@@ -624,13 +630,13 @@ class PlaylistController:
             return self._app.reader_state.view_mode
         return self._app.storage.load_reader_state(scope_id).view_mode
 
-    def _mark_read(self, item: PlaylistItem, scope_articles: list[ArticleRecord], position: int) -> None:
+    def _mark_read(self, item: PlaylistItem, scope_refs: list[ArticleRef], position: int) -> None:
         if item.scope_id == self._app._provider_home.active_scope_id:
             self._app._navigation.advance_to(item.article_id)
             return
         state = self._app.storage.load_reader_state(item.scope_id)
         current = next(
-            (index for index, article in enumerate(scope_articles) if article.article_id == state.article_id),
+            (index for index, ref in enumerate(scope_refs) if ref.article_id == state.article_id),
             -1,
         )
         if position <= current:
@@ -694,8 +700,8 @@ class PlaylistController:
         return ui.text("playlist.header", count=len(self._items), state=state)
 
 
-def _position(articles: list[ArticleRecord], article_id: str) -> int | None:
-    return next((index for index, article in enumerate(articles) if article.article_id == article_id), None)
+def _position(refs: list[ArticleRef], article_id: str) -> int | None:
+    return next((index for index, ref in enumerate(refs) if ref.article_id == article_id), None)
 
 
 def _log_media_error(event: str, exc: Exception) -> None:

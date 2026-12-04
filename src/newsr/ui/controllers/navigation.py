@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import webbrowser
+from collections.abc import Iterable, Sequence
 from typing import TYPE_CHECKING
 
 from rich.text import Text
@@ -8,7 +9,8 @@ from textual.app import ScreenStackError
 from textual.containers import VerticalScroll
 from textual.css.query import NoMatches
 
-from ...domain import ArticleRecord
+from ...domain import ArticleRecord, ArticleRef
+from ...storage.article_cache import ArticleCache
 from ..screens import OpenLinkConfirmScreen
 
 if TYPE_CHECKING:
@@ -19,6 +21,7 @@ if TYPE_CHECKING:
 class NavigationController:
     def __init__(self, app: NewsReaderApp) -> None:
         self._app = app
+        self._article_cache = ArticleCache(app.storage)
         self.articles: list[ArticleRecord] = []
         self.current_index: int = 0
         self._pending_scroll_restore: bool = False
@@ -72,16 +75,26 @@ class NavigationController:
             pass
 
     def _articles_for_scope(self, scope_id: str) -> list[ArticleRecord]:
-        from .provider_home import ALL_PROVIDERS_SCOPE_ID
+        return self._article_cache.articles(_scope_provider_id(scope_id))
 
-        articles = [article for article in self._app.storage.list_articles() if self._article_is_translated(article)]
-        if scope_id == ALL_PROVIDERS_SCOPE_ID:
-            return articles
-        return [article for article in articles if article.provider_id == scope_id]
+    def article_refs_for_scope(self, scope_id: str) -> list[ArticleRef]:
+        """The scope's translated articles in reader order, without their text."""
+        return self._article_cache.refs(_scope_provider_id(scope_id))
 
-    @staticmethod
-    def _article_is_translated(article: ArticleRecord) -> bool:
-        return article.translation_status == "done" and article.translated_body is not None
+    def article_refs_by_scope(self, scope_ids: Iterable[str]) -> dict[str, list[ArticleRef]]:
+        """Like `article_refs_for_scope` for several scopes, with a single query."""
+        all_refs = self._article_cache.refs()
+        refs_by_scope: dict[str, list[ArticleRef]] = {}
+        for scope_id in scope_ids:
+            provider_id = _scope_provider_id(scope_id)
+            refs_by_scope[scope_id] = (
+                all_refs if provider_id is None else [ref for ref in all_refs if ref.provider_id == provider_id]
+            )
+        return refs_by_scope
+
+    def article_records(self, refs: Sequence[ArticleRef]) -> dict[str, ArticleRecord]:
+        """The translated articles behind the references, by article id."""
+        return self._article_cache.records(refs)
 
     def _resolve_current_index(
         self,
@@ -431,3 +444,9 @@ class NavigationController:
         except ScreenStackError:
             pass
         self._app.restore_reader_focus()
+
+
+def _scope_provider_id(scope_id: str) -> str | None:
+    from .provider_home import ALL_PROVIDERS_SCOPE_ID
+
+    return None if scope_id == ALL_PROVIDERS_SCOPE_ID else scope_id

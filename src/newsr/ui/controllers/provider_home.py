@@ -8,7 +8,7 @@ from textual.css.query import NoMatches
 from textual.containers import Vertical
 from textual.widgets import DataTable
 
-from ...domain import ArticleRecord, ProviderRecord, ProviderTarget
+from ...domain import ArticleRef, ProviderRecord, ProviderTarget
 from ..group_headers import framed_group_header_text
 from ..provider_groups import build_provider_groups, provider_group_id_for_type, provider_group_label
 from ..screens import ProviderHomeRow
@@ -72,9 +72,9 @@ class ProviderHomeController:
                 )
 
     def rows(self) -> list[ProviderHomeRow]:
-        return self._rows(self._app._articles_for_scope(ALL_PROVIDERS_SCOPE_ID))
+        return self._rows(self._app._article_refs_for_scope(ALL_PROVIDERS_SCOPE_ID))
 
-    def _rows(self, all_articles: list[ArticleRecord]) -> list[ProviderHomeRow]:
+    def _rows(self, all_articles: list[ArticleRef]) -> list[ProviderHomeRow]:
         provider_rows: list[ProviderHomeRow] = []
         if self._app.config.ui.show_all:
             provider_rows.append(
@@ -136,13 +136,13 @@ class ProviderHomeController:
             ),
         )
 
-    def unread_articles(self) -> list[ArticleRecord]:
+    def unread_articles(self) -> list[ArticleRef]:
         """Unread articles of every enabled provider, provider by provider in provider-home row order.
 
         Each provider contributes the articles after its saved position, in that provider's reader order.
         """
-        all_articles = self._app._articles_for_scope(ALL_PROVIDERS_SCOPE_ID)
-        unread: list[ArticleRecord] = []
+        all_articles = self._app._article_refs_for_scope(ALL_PROVIDERS_SCOPE_ID)
+        unread: list[ArticleRef] = []
         for row in self._rows(all_articles):
             if row.scope_id is None or row.scope_id == ALL_PROVIDERS_SCOPE_ID:
                 continue
@@ -150,7 +150,7 @@ class ProviderHomeController:
             unread.extend(self._unread_articles(row.scope_id, provider_articles))
         return unread
 
-    def selected_unread_articles(self) -> tuple[str, list[ArticleRecord]] | None:
+    def selected_unread_articles(self) -> tuple[str, list[ArticleRef]] | None:
         """Scope of the highlighted row and its unread articles in that scope's reader order."""
         try:
             table = self._app.query_one("#provider-home-table", DataTable)
@@ -159,12 +159,12 @@ class ProviderHomeController:
         row = self._row_at(self._home_rows, table.cursor_row)
         if row is None:
             return None
-        return row.scope_id, self._unread_articles(row.scope_id, self._app._articles_for_scope(row.scope_id))
+        return row.scope_id, self._unread_articles(row.scope_id, self._app._article_refs_for_scope(row.scope_id))
 
-    def _unread_count_for_scope(self, scope_id: str, articles: list[ArticleRecord]) -> int:
+    def _unread_count_for_scope(self, scope_id: str, articles: list[ArticleRef]) -> int:
         return len(self._unread_articles(scope_id, articles))
 
-    def _unread_articles(self, scope_id: str, articles: list[ArticleRecord]) -> list[ArticleRecord]:
+    def _unread_articles(self, scope_id: str, articles: list[ArticleRef]) -> list[ArticleRef]:
         if not articles:
             return []
         return _after_article(articles, self._app.storage.load_reader_state(scope_id).article_id)
@@ -528,7 +528,7 @@ class ProviderHomeController:
         return None
 
 
-def _after_article(articles: list[ArticleRecord], article_id: str | None) -> list[ArticleRecord]:
+def _after_article(articles: list[ArticleRef], article_id: str | None) -> list[ArticleRef]:
     if article_id is None:
         return articles
     for index, article in enumerate(articles):

@@ -4,12 +4,14 @@ import asyncio
 from datetime import UTC, datetime
 from threading import Event
 
+import pytest
 from rich.cells import cell_len
 from textual.widgets import LoadingIndicator, Static
 
 from newsr.domain import ArticleContent, ViewMode
 from newsr.ui import NewsReaderApp
 
+from tests.ui.support.provider_home import provider_home_rows
 from tests.ui.support.reader import body_source
 
 
@@ -416,5 +418,42 @@ def test_ui_truncates_long_refresh_status_to_keep_progress_visible(app_config, t
                 await pilot.pause()
                 if str(app.query_one("#status", Static).content) == "ready":
                     break
+
+    asyncio.run(runner())
+
+
+@pytest.mark.provider_home
+def test_ui_provider_home_counters_update_when_an_article_becomes_ready(app_config, tmp_path, article_content) -> None:
+    app = NewsReaderApp(app_config, tmp_path / "newsr.sqlite3")
+    pipeline = BlockingReadyPipeline(app, article_content)
+    app.pipeline = pipeline  # type: ignore[assignment]
+
+    def counters() -> list[list[str]]:
+        rows = provider_home_rows(app)
+        return [rows[1], rows[3]]
+
+    async def runner() -> None:
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            assert app.provider_home_open
+            for _ in range(20):
+                await pilot.pause()
+                if pipeline.ready_emitted.is_set() and counters()[0] != ["[ALL]", "0", "0"]:
+                    break
+            assert app.refresh_in_progress is True
+            assert counters() == [["[ALL]", "1", "1"], ["BBC News", "1", "1"]]
+
+            app.open_scope("[ALL]")
+            await pilot.pause()
+            assert app.current_article is not None
+            assert app.current_article.article_id == article_content.article_id
+            assert app.current_article.summary is None
+
+            pipeline.release_refresh.set()
+            for _ in range(20):
+                await pilot.pause()
+                if app.current_article.summary is not None:
+                    break
+            assert app.current_article.summary == "Summary text"
 
     asyncio.run(runner())

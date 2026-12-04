@@ -64,6 +64,29 @@ def test_ui_playlist_plays_items_marks_them_read_and_empties_queue(app_config, t
     asyncio.run(runner())
 
 
+def test_ui_playlist_playback_reads_the_text_of_single_articles_only(app_config, tmp_path) -> None:
+    app, _output, _engine = build_app(app_config, tmp_path)
+    seed_articles(app, 3)
+
+    async def runner() -> None:
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            await pilot.press("A")
+            await pilot.pause()
+            statements: list[str] = []
+            app.storage.connection.set_trace_callback(statements.append)
+            try:
+                await pilot.press("p")
+                await wait_for(pilot, lambda: not app._playlist.items and not app._playlist.is_running)
+            finally:
+                app.storage.connection.set_trace_callback(None)
+
+            text_reads = [sql for sql in statements if "source_body" in sql]
+            assert all("WHERE article_id" in sql for sql in text_reads), text_reads
+
+    asyncio.run(runner())
+
+
 def test_ui_playlist_reads_current_view_mode(app_config, tmp_path) -> None:
     app, output, _engine = build_app(app_config, tmp_path)
     seed_articles(app, 1)

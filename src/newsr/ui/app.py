@@ -13,7 +13,7 @@ from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widgets import DataTable, Footer, LoadingIndicator, Markdown, Static
 
 from ..config.models import AppConfig
-from ..domain import ArticleRecord
+from ..domain import ArticleRecord, ArticleRef
 from ..domain.reader import ReaderState
 from ..export import ExportAction, ExportService
 from ..pipeline.refresh import NewsPipeline
@@ -263,6 +263,9 @@ class NewsReaderApp(App[None]):
 
     def _articles_for_scope(self, scope_id: str) -> list[ArticleRecord]:
         return self._navigation._articles_for_scope(scope_id)
+
+    def _article_refs_for_scope(self, scope_id: str) -> list[ArticleRef]:
+        return self._navigation.article_refs_for_scope(scope_id)
 
     def _persist_reader_state(self) -> None:
         self._navigation.persist_reader_state()

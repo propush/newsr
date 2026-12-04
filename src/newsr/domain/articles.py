@@ -25,6 +25,15 @@ class ArticleRecord:
     categories: tuple[str, ...] = ()
 
 
+@dataclass(frozen=True, slots=True)
+class ArticleRef:
+    """Identifies a stored article without its text; `updated_at` changes with every write to the article."""
+
+    article_id: str
+    provider_id: str
+    updated_at: str
+
+
 @dataclass(slots=True)
 class SectionCandidate:
     article_id: str
